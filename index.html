@@ -134,6 +134,8 @@ select.si{width:140px}
   <div class="tab" onclick="switchTab('wow',this)">WoW Performance</div>
   <div class="tab" onclick="switchTab('page',this)">Page Performance</div>
   <div class="tab" onclick="switchTab('mom',this)">MoM Performance</div>
+  <div class="tab" onclick="switchTab('kw',this)">Keyword Rank</div>
+  <div class="tab" onclick="switchTab('bucket',this)">Rank Bucket</div>
 </div>
 
 <!-- ═══════════════ TAB: OVERVIEW ═══════════════ -->
@@ -298,6 +300,69 @@ select.si{width:140px}
   </div>
 </div>
 
+<!-- ═══════════════ TAB: KEYWORD RANK ═══════════════ -->
+<div id="tab-kw" class="panel">
+  <div class="sec-title">Keyword Rank Tracking</div>
+
+  <div class="stat-strip" id="kwStats"></div>
+
+  <div class="tbl-card">
+    <div class="tbl-hdr">
+      <div class="chart-title">All Tracked Keywords</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="kwSrc" type="text" placeholder="Search keyword or URL…" oninput="filterKw()" style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:12px;min-width:200px;font-family:inherit">
+        <div class="pills" id="kwStatusPills">
+          <div class="pill on" onclick="setKwFilter('all',this)">All</div>
+          <div class="pill" onclick="setKwFilter('up',this)">Improved</div>
+          <div class="pill" onclick="setKwFilter('down',this)">Declined</div>
+          <div class="pill" onclick="setKwFilter('flat',this)">Unchanged</div>
+        </div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th onclick="srt('kwB',0)">Keyword ↕</th>
+          <th onclick="srt('kwB',1)">MSV ↕</th>
+          <th>Tagged URL</th>
+          <th onclick="srt('kwB',3)">Rank (9–15 Nov) ↕</th>
+          <th onclick="srt('kwB',4)">Rank (2–8 Nov) ↕</th>
+          <th onclick="srt('kwB',5)">Δ Position ↕</th>
+        </tr></thead>
+        <tbody id="kwB"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: RANK BUCKET ═══════════════ -->
+<div id="tab-bucket" class="panel">
+  <div class="sec-title">Non-Brand Rank Bucket Performance</div>
+
+  <div class="stat-strip" id="bucketStats"></div>
+
+  <div class="chart-card" style="margin-bottom:16px">
+    <div class="chart-hdr">
+      <div class="chart-title">Keywords by Rank Bucket</div>
+      <div class="chart-sub">Top 100 bucket excluded from chart for scale — see table below</div>
+    </div>
+    <div class="chart-wrap-lg"><canvas id="bucketC"></canvas></div>
+  </div>
+
+  <div class="tbl-card">
+    <div class="tbl-hdr"><div class="chart-title">Weekly Bucket Data</div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Week</th>
+          <th>Top 3</th><th>Top 6</th><th>Top 10</th><th>Top 20</th><th>Top 30</th><th>Top 100</th>
+        </tr></thead>
+        <tbody id="bucketTblBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -329,6 +394,7 @@ const SEED = {
     {week:'19 Oct–25 Oct',clicks:78415, impr:4572060, bClicks:12535,bImpr:180922, nbClicks:65880,nbImpr:4391138},
     {week:'26 Oct–1 Nov', clicks:79230, impr:4677649, bClicks:12743,bImpr:155960, nbClicks:66487,nbImpr:4521689},
     {week:'2 Nov–8 Nov',  clicks:74590, impr:4501882, bClicks:11476,bImpr:161162, nbClicks:63114,nbImpr:4340720},
+    {week:'9 Nov–15 Nov', clicks:75810, impr:4598447, bClicks:12038,bImpr:170396, nbClicks:63772,nbImpr:4428051},
   ],
   mom: [
     {month:"Mar'26",tClicks:541730,tImpr:50098180,bClicks:68403, bImpr:1112787, nbClicks:473327,nbImpr:48985393},
@@ -341,19 +407,180 @@ const SEED = {
     {month:"Oct'26",tClicks:359176,tImpr:47268189,bClicks:56587, bImpr:793475,  nbClicks:302589,nbImpr:46474714},
   ],
   pages: [
-    {url:'https://www.oreilly.com/',                                clicks:9274, impr:168675, pc:10278,pi:161620, cd:'-9.8%↓',  id:'4.4%↑'},
-    {url:'https://www.oreilly.com/online-learning/teams.html',      clicks:11,   impr:172,    pc:11,   pi:177,    cd:'0.0%↑',   id:'-2.8%↓'},
-    {url:'https://www.oreilly.com/online-learning/government.html', clicks:15,   impr:276,    pc:21,   pi:269,    cd:'-28.6%↓', id:'2.6%↑'},
-    {url:'https://www.oreilly.com/online-learning/academic.html',   clicks:109,  impr:4291,   pc:117,  pi:4869,   cd:'-6.8%↓',  id:'-11.9%↓'},
-    {url:'https://www.oreilly.com/online-learning/individuals.html',clicks:1,    impr:3,      pc:0,    pi:0,      cd:'New',     id:'New'},
-    {url:'https://www.oreilly.com/content-marketing-solutions.html',clicks:2,    impr:16,     pc:3,    pi:26,     cd:'-33.3%↓', id:'-38.5%↓'},
+    {url:'https://www.oreilly.com/',                                clicks:9763, impr:164292, pc:9274, pi:168675, cd:'5.3%↑',   id:'-2.6%↓'},
+    {url:'https://www.oreilly.com/online-learning/teams.html',      clicks:7,    impr:125,    pc:11,   pi:172,    cd:'-36.4%↓', id:'-27.3%↓'},
+    {url:'https://www.oreilly.com/online-learning/government.html', clicks:18,   impr:249,    pc:15,   pi:276,    cd:'20.0%↑',  id:'-9.8%↓'},
+    {url:'https://www.oreilly.com/online-learning/academic.html',   clicks:90,   impr:4200,   pc:109,  pi:4291,   cd:'-17.4%↓', id:'-2.1%↓'},
+    {url:'https://www.oreilly.com/online-learning/individuals.html',clicks:1,    impr:3,      pc:1,    pi:3,      cd:'0.0%↑',   id:'0.0%↑'},
+    {url:'https://www.oreilly.com/content-marketing-solutions.html',clicks:3,    impr:14,     pc:2,    pi:16,     cd:'50.0%↑',  id:'-12.5%↓'},
   ],
-  kws: []
+  rankBucket: [
+    {week:'2 Nov–8 Nov', top3:1,top3sv:0, top6:2,top6sv:0, top10:2,top10sv:0, top20:3,top20sv:0, top30:4,top30sv:0, top100:155,top100sv:44960},
+    {week:'9 Nov–15 Nov',top3:2,top3sv:0, top6:2,top6sv:0, top10:3,top10sv:0, top20:3,top20sv:0, top30:3,top30sv:0, top100:155,top100sv:44960},
+  ],
+  kws: [
+    {kw:'o reilly vs other learning platforms',msv:0,url:'https://www.oreilly.com/online-learning/',rankCur:1,rangeCur:'1-3',rankPrev:1,rangePrev:'1-3',diff:0},
+    {kw:'cost of agentic failure',msv:0,url:'https://www.oreilly.com/radar/the-hidden-cost-of-agentic-failure/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'grief and nonprofessional programmer',msv:0,url:'https://www.oreilly.com/radar/grief-and-the-nonprofessional-programmer/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'oreilly vs coursera',msv:0,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:2,rangeCur:'1-3',rankPrev:5,rangePrev:'4-6',diff:-3},
+    {kw:'agentic commerce revolution',msv:0,url:'https://www.oreilly.com/radar/the-agentic-commerce-revolution/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'skillsoft vs o reilly',msv:10,url:'https://www.oreilly.com/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'o reilly vs pluralsight',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'pluralsight vs o reilly',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'o reilly vs linkedin learning',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'linkedin learning vs o reilly',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'o reilly vs udemy',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'agentic ai books',msv:390,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'agentic ai book',msv:390,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'building agentic ai systems',msv:210,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'tech lead skills',msv:30,url:'https://www.oreilly.com/videos/soft-skills-for/0642572043995/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'how to upskill your tech team',msv:0,url:'https://www.oreilly.com/videos/soft-skills-for/0642572043995/',rankCur:37,rangeCur:'31-100',rankPrev:31,rangePrev:'31-100',diff:6},
+    {kw:'technical training rollout',msv:0,url:'https://www.oreilly.com/resources/what-effective-technical-skills-training-looks-like-in-modern-enterprises/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai fluency',msv:330,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'technology training for employees',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'upskilling vs recruiting',msv:0,url:'https://www.oreilly.com/resources/upskilling-vs-recruiting-build-tech-teams-that-ship-faster/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'software engineer skills',msv:480,url:'https://www.oreilly.com/videos/skills-of-a/9781617299704VE/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai upskilling roi',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'upskilling and reskilling',msv:320,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'legacy skills modern technology',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ad hoc training cost',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'content governance',msv:170,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'technical skills prioritization',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'technical capability scaling',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'cloud devops training trends',msv:0,url:'https://www.oreilly.com/resources/cloud-devops-training-trends-reshaping-engineering-teams-in-2026/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai readiness for developers',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai engineer skill stack',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'enterprise learning platform',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'future of learning',msv:110,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'talent mobility strategy',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'learning resources for agentic ai',msv:0,url:'https://www.oreilly.com/resources/what-are-some-of-the-best-learning-resources-for-teams-learning-agentic-ai/',rankCur:100,rangeCur:'31-100',rankPrev:18,rangePrev:'11-20',diff:82},
+    {kw:'resources for upskilling tech team in ai',msv:0,url:'https://www.oreilly.com/resources/top-resources-for-upskilling-tech-teams-in-ai/',rankCur:9,rangeCur:'07-10',rankPrev:28,rangePrev:'21-30',diff:-19},
+    {kw:'upskilling for ai literacy',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'it soft skills training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'company training platforms',msv:30,url:'https://www.oreilly.com/resources/the-best-company-training-platforms-for-e-learning/',rankCur:100,rangeCur:'31-100',rankPrev:41,rangePrev:'31-100',diff:59},
+    {kw:'shadow it training',msv:0,url:'https://www.oreilly.com/videos/comptia-secai-complete/00001CERTMIKECY0001/00001CERTMIKECY0001-CY0001C04V02/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'how to upskill employees',msv:30,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'enterprise training program',msv:90,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'technical skills training',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'critical thinking training for employees',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'continuous learning culture',msv:30,url:'https://www.oreilly.com/resources/how-to-develop-a-continuous-learning-culture-in-your-organization/',rankCur:50,rangeCur:'31-100',rankPrev:44,rangePrev:'31-100',diff:6},
+    {kw:'it skills gap',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'what to look for in an online training provider',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'technical leadership',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'training for engineers',msv:390,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate training programs',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai in training and development',msv:30,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'manager leadership development',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate training solutions',msv:170,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai ethics training',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate e learning',msv:320,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'self paced training',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'future of learning engineering',msv:0,url:'https://www.oreilly.com/radar/the-future-of-engineering-leadership/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai in elearning',msv:70,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'how to develop leadership skills',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate training',msv:1000,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'what is digital transformation strategy',msv:110,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'training needs assessment',msv:480,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'what attrition',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'skill development',msv:1900,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'how to improve teamwork',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'workplace learning',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'l&d meaning',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'employee skills',msv:540,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'training plan template',msv:330,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'microlearning',msv:5400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'what is competency based training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'team development',msv:660,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'management skills',msv:2900,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'flight risk meaning',msv:80,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'develop organization',msv:60,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'continuous learning',msv:1500,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'talent development',msv:1000,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'skills gap analysis',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'job enlargement',msv:590,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'positive leadership',msv:390,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'talent mobility',msv:170,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'openclaw and next phase of ai agents',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'software in a time of fear',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'agentic ai failures',msv:10,url:'https://www.oreilly.com/radar/the-hidden-cost-of-agentic-failure/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'agentic commerce',msv:4400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'local ai',msv:1300,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai code review',msv:1100,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai autonomy',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai content scaling for enterprise',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai agent governance',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai control plane',msv:110,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'agent skills',msv:4400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai literacy training for employees',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'generative ai training for employees',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'generative ai in learning',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'leadership development for managers',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'first time manager training',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'new manager training program',msv:30,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai for learning and development',msv:40,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai in corporate training',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate training roi',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'custom corporate training',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'bespoke corporate training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'o reilly alternative',msv:10,url:'https://www.oreilly.com/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'o reilly competitors',msv:30,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'technical leadership skills',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'engineering leadership development',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'enterprise online learning platform',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'online corporate training courses',msv:40,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'training platform for employees',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'learning culture in the workplace',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'continuous learning in the workplace',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'building a learning culture',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'critical thinking training',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'problem solving training for employees',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'engineering training program',msv:170,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'developer training program',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'employee performance indicators',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'upskilling employees',msv:70,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'upskilling program for employees',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'employee training development',msv:290,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate elearning solutions',msv:70,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'best corporate training platforms',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'enterprise elearning platform',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'soft skills for engineers',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'soft skills for developers',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai literacy program',msv:70,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai upskilling programs',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'prompt engineering training',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'digital badges for employees',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'future of corporate learning',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'enterprise learning management system',msv:390,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate learning platform',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'best online learning platforms',msv:360,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate training strategy',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'corporate training design',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'training software for small business',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'online training for small business',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'small business employee training',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'small business skills training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'bespoke elearning development',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'custom online training programs',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'custom workforce training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'employee skills assessment',msv:110,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'skill based learning',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'workforce readiness assessment',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'employee skill gap analysis',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai for business',msv:2400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'artificial intelligence for business',msv:2900,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai for business courses',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai training for businesses',msv:90,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'artificial intelligence for small business',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai tools for small business',msv:410,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'best ai for small business',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai for small business owners',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+  ]
 };
 
 let D = JSON.parse(JSON.stringify(SEED));
 let wowMetric = 'clicks';
 let pgAll = [], kwAll = [];
+let kwFilterMode = 'all';
 let sortDirs = {};
 let charts = {};
 let activeTab = 'overview';
@@ -374,6 +601,7 @@ function renderTabCharts(id) {
   else if (id==='wow') { renderWowChart(); renderWowTable(); }
   else if (id==='page') { renderPageCharts(); }
   else if (id==='mom') { renderMomCharts(); renderMomTable(); }
+  else if (id==='bucket') { renderBucketChart(); }
 }
 
 // ── FILE UPLOAD ───────────────────────────────
@@ -553,7 +781,8 @@ function renderAll(){
   renderPageStats();
   renderMomSummary();
   pgAll=[...D.pages]; filterPg();
-  kwAll=[];
+  kwAll=[...D.kws]; renderKwStats(); filterKw();
+  renderBucketStats(); renderBucketTable();
   renderTabCharts(activeTab);
 }
 
@@ -801,20 +1030,82 @@ function filterPg(){
   </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8">No pages found</td></tr>';
 }
 
+function setKwFilter(mode, el){
+  kwFilterMode = mode;
+  document.querySelectorAll('#kwStatusPills .pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  filterKw();
+}
+
 function filterKw(){
-  const q=document.getElementById('kwSrc').value.toLowerCase();
-  const cat=document.getElementById('catSel').value;
-  const rows=kwAll.filter(k=>(!q||k.kw.toLowerCase().includes(q))&&(!cat||k.cat===cat));
+  const srcEl=document.getElementById('kwSrc');
+  const q=(srcEl?srcEl.value:'').toLowerCase();
+  let rows=kwAll.filter(k=>!q||k.kw.toLowerCase().includes(q)||(k.url||'').toLowerCase().includes(q));
+  if(kwFilterMode==='up') rows=rows.filter(k=>k.diff<0);
+  else if(kwFilterMode==='down') rows=rows.filter(k=>k.diff>0);
+  else if(kwFilterMode==='flat') rows=rows.filter(k=>k.diff===0);
   document.getElementById('kwB').innerHTML=rows.map(k=>{
-    const db=k.d>0?`<span class="bu">+${k.d} ↑</span>`:k.d<0?`<span class="bd">${k.d} ↓</span>`:`<span class="bn">0</span>`;
+    const db=k.diff<0?`<span class="bu">+${Math.abs(k.diff)} ↑</span>`:k.diff>0?`<span class="bd">-${k.diff} ↓</span>`:`<span class="bn">0</span>`;
+    const rawPath=k.url?k.url.replace('https://www.oreilly.com',''):null;
+    const shortUrl=(rawPath===''||rawPath==='/')?'/ (homepage)':rawPath;
+    const urlCell=k.url?`<a href="${k.url}" target="_blank" class="url-c" title="${k.url}">${shortUrl}</a>`:'<span style="color:#cbd5e1">—</span>';
     return`<tr>
       <td style="font-weight:600;color:#1e293b">${k.kw}</td>
       <td>${k.msv?k.msv.toLocaleString():'—'}</td>
-      <td>${k.cat||'<span style="color:#cbd5e1">—</span>'}</td>
-      <td>${k.kd||'—'}</td><td>${k.rL||'—'}</td><td>${k.rP||'—'}</td>
+      <td>${urlCell}</td>
+      <td>${k.rankCur}</td>
+      <td>${k.rankPrev}</td>
       <td>${db}</td>
     </tr>`;
-  }).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8">No keywords found</td></tr>';
+  }).join('')||'<tr><td colspan="6" style="text-align:center;padding:20px;color:#94a3b8">No keywords found</td></tr>';
+}
+
+// ── KEYWORD STATS STRIP ───────────────────────
+function renderKwStats(){
+  const total=D.kws.length;
+  const up=D.kws.filter(k=>k.diff<0).length;
+  const down=D.kws.filter(k=>k.diff>0).length;
+  document.getElementById('kwStats').innerHTML=`
+    <div class="stat-box"><div class="lbl">Total Keywords Tracked</div><div class="val">${total}</div></div>
+    <div class="stat-box"><div class="lbl">Improved Positions</div><div class="val" style="color:#059669">${up}</div></div>
+    <div class="stat-box"><div class="lbl">Declined Positions</div><div class="val" style="color:#e11d48">${down}</div></div>`;
+}
+
+// ── RANK BUCKET ────────────────────────────────
+function renderBucketStats(){
+  const b=D.rankBucket; if(!b.length)return;
+  const lat=b[b.length-1], prev=b.length>1?b[b.length-2]:null;
+  const box=(lbl,val,prevVal)=>{
+    const delta=prevVal!=null?val-prevVal:null;
+    const dh=delta!=null?`<div class="sub ${delta>=0?'up':'dn'}">${delta>=0?'↑':'↓'} ${Math.abs(delta)} WoW</div>`:'';
+    return `<div class="stat-box"><div class="lbl">${lbl}</div><div class="val">${val}</div>${dh}</div>`;
+  };
+  document.getElementById('bucketStats').innerHTML=[
+    box('Keywords in Top 3 ('+lat.week+')', lat.top3,  prev?prev.top3:null),
+    box('Keywords in Top 10',               lat.top10, prev?prev.top10:null),
+    box('Keywords Tracked (Top 100)',       lat.top100,prev?prev.top100:null),
+  ].join('');
+}
+
+function renderBucketTable(){
+  document.getElementById('bucketTblBody').innerHTML=D.rankBucket.map(r=>`<tr>
+    <td style="font-weight:600">${r.week}</td>
+    <td>${r.top3}</td><td>${r.top6}</td><td>${r.top10}</td><td>${r.top20}</td><td>${r.top30}</td><td>${r.top100}</td>
+  </tr>`).join('');
+}
+
+function renderBucketChart(){
+  const b=D.rankBucket; if(!b.length)return;
+  const labels=['Top 3','Top 6','Top 10','Top 20','Top 30'];
+  mkChart('bucketC','bar',{
+    labels,
+    datasets:b.map((r,i)=>({
+      label:r.week,
+      data:[r.top3,r.top6,r.top10,r.top20,r.top30],
+      backgroundColor: i===b.length-1?CC.blue:'#c7d2fe',
+      borderRadius:5,
+    }))
+  },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:tickOpts,grid:gridOpts,beginAtZero:true}}});
 }
 
 function srt(tbodyId,col){
