@@ -61,6 +61,14 @@ body{background:#f1f5f9;color:#0f172a;font-family:-apple-system,BlinkMacSystemFo
 .pills{display:flex;gap:5px}
 .pill{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:20px;padding:3px 10px;font-size:10px;cursor:pointer;color:#64748b;transition:.15s;font-weight:500}
 .pill.on{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.subtab-bar{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.subtab{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:700;color:#475569;cursor:pointer;transition:.15s}
+.subtab:hover{border-color:#cbd5e1}
+.subtab.active{background:#1e293b;border-color:#1e293b;color:#fff}
+.b2b-compare-label{font-size:12px;color:#64748b;margin-bottom:16px}
+.b2b-compare-label b{color:#1e293b}
+.b2b-subpanel{display:none}
+.b2b-subpanel.active{display:block}
 
 /* STAT STRIP */
 .stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
@@ -132,10 +140,10 @@ select.si{width:140px}
 <div class="tab-bar">
   <div class="tab active" onclick="switchTab('overview',this)">Overview</div>
   <div class="tab" onclick="switchTab('wow',this)">WoW Performance</div>
-  <div class="tab" onclick="switchTab('page',this)">Page Performance</div>
   <div class="tab" onclick="switchTab('mom',this)">MoM Performance</div>
   <div class="tab" onclick="switchTab('kw',this)">Keyword Rank</div>
   <div class="tab" onclick="switchTab('bucket',this)">Rank Bucket</div>
+  <div class="tab" onclick="switchTab('b2b',this)">B2B Performance</div>
 </div>
 
 <!-- ═══════════════ TAB: OVERVIEW ═══════════════ -->
@@ -168,6 +176,20 @@ select.si{width:140px}
     <div class="chart-card">
       <div class="chart-hdr"><div class="chart-title">MoM Total Impressions</div></div>
       <div class="chart-wrap"><canvas id="ovMomImpC"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:18px">B2B Performance Snapshot</div>
+  <div class="stat-strip" id="ovB2BStats"></div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-hdr"><div class="chart-title">B2B Weekly Clicks vs Impressions</div></div>
+      <div class="chart-wrap"><canvas id="ovB2BWowC"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hdr"><div class="chart-title">B2B Monthly Clicks vs Impressions</div></div>
+      <div class="chart-wrap"><canvas id="ovB2BMomC"></canvas></div>
     </div>
   </div>
 </div>
@@ -207,53 +229,6 @@ select.si{width:140px}
       </table>
     </div>
   </div>
-</div>
-
-<!-- ═══════════════ TAB: PAGE ═══════════════ -->
-<div id="tab-page" class="panel">
-  <div class="sec-title">Page-Level Performance</div>
-
-  <div class="stat-strip" id="pageStats"></div>
-
-  <div class="two-col" style="margin-bottom:16px">
-    <div class="chart-card">
-      <div class="chart-hdr"><div class="chart-title">Top Pages by Clicks</div></div>
-      <div class="chart-wrap"><canvas id="pageClickC"></canvas></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-hdr"><div class="chart-title">Top Pages by Impressions</div></div>
-      <div class="chart-wrap"><canvas id="pageImprC"></canvas></div>
-    </div>
-  </div>
-
-  <div class="tbl-card">
-    <div class="tbl-hdr">
-      <div class="chart-title">All Pages</div>
-    </div>
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr id="pgDateRow">
-            <th></th>
-            <th colspan="2" id="pgDateCurrent" style="text-align:center;color:#4f46e5;font-size:10px;border-bottom:2px solid #4f46e5;letter-spacing:0"></th>
-            <th colspan="2" id="pgDatePrev" style="text-align:center;color:#94a3b8;font-size:10px;border-bottom:2px solid #e2e8f0;letter-spacing:0"></th>
-            <th colspan="2"></th>
-          </tr>
-          <tr>
-            <th onclick="srt('pgB',0)">URL ↕</th>
-            <th onclick="srt('pgB',1)">Clicks</th>
-            <th onclick="srt('pgB',2)">Impressions</th>
-            <th onclick="srt('pgB',3)">Prev Clicks</th>
-            <th onclick="srt('pgB',4)">Prev Impr</th>
-            <th onclick="srt('pgB',5)">Clicks Δ</th>
-            <th onclick="srt('pgB',6)">Impr Δ</th>
-          </tr>
-        </thead>
-        <tbody id="pgB"></tbody>
-      </table>
-    </div>
-  </div>
-
 </div>
 
 <!-- ═══════════════ TAB: MOM ═══════════════ -->
@@ -363,6 +338,134 @@ select.si{width:140px}
   </div>
 </div>
 
+<!-- ═══════════════ TAB: B2B PERFORMANCE ═══════════════ -->
+<div id="tab-b2b" class="panel">
+  <div class="sec-title">B2B Performance</div>
+
+  <div class="subtab-bar" id="b2bSubTabs">
+    <div class="subtab active" data-sub="wow" onclick="switchB2BSub('wow',this)">WoW Performance</div>
+    <div class="subtab" data-sub="mom" onclick="switchB2BSub('mom',this)">MoM Performance</div>
+    <div class="subtab" data-sub="page" onclick="switchB2BSub('page',this)">Page Performance</div>
+  </div>
+  <div class="b2b-compare-label" id="b2bCompareLbl"></div>
+
+  <div id="b2b-sub-wow" class="b2b-subpanel active">
+    <div class="stat-strip" id="b2bWowStats"></div>
+
+    <div class="chart-row">
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Weekly Trend — Clicks vs Impressions (B2B)</div></div>
+        <div class="chart-wrap-lg"><canvas id="b2bWowC"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div class="chart-title">Brand vs Non-Brand</div>
+          <div id="b2bBwLabel" class="chart-sub"></div>
+        </div>
+        <div class="chart-wrap-lg"><canvas id="b2bDonutC"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:16px">
+      <div class="chart-hdr"><div class="chart-title">Brand vs Non-Brand Clicks by Week (B2B)</div></div>
+      <div class="chart-wrap-lg"><canvas id="b2bWowBarC"></canvas></div>
+    </div>
+
+    <div class="tbl-card">
+      <div class="tbl-hdr"><div class="chart-title">Weekly Data Table (B2B)</div></div>
+      <div class="wow-tbl-wrap">
+        <table class="wow-tbl" id="b2bWowTbl">
+          <thead><tr>
+            <th>Week</th>
+            <th>Total Clicks</th><th>Clicks Δ</th>
+            <th>Total Impressions</th><th>Impr Δ</th>
+            <th>Brand Clicks</th><th>Brand Δ</th>
+            <th>Non-Brand Clicks</th><th>NB Δ</th>
+          </tr></thead>
+          <tbody id="b2bWowTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="b2b-sub-mom" class="b2b-subpanel">
+    <div class="mom-sum" id="b2bMomSum"></div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Monthly Clicks — Brand vs Non-Brand (B2B)</div></div>
+        <div class="chart-wrap-lg"><canvas id="b2bMomClickC"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Monthly Impressions — Brand vs Non-Brand (B2B)</div></div>
+        <div class="chart-wrap-lg"><canvas id="b2bMomImpC"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:16px">
+      <div class="chart-hdr"><div class="chart-title">Total Clicks vs Impressions (MoM, B2B)</div></div>
+      <div class="chart-wrap-lg"><canvas id="b2bMomComboC"></canvas></div>
+    </div>
+
+    <div class="tbl-card">
+      <div class="tbl-hdr"><div class="chart-title">Monthly Data Table (B2B)</div></div>
+      <div class="wow-tbl-wrap">
+        <table class="wow-tbl" id="b2bMomTbl">
+          <thead><tr>
+            <th>Month</th>
+            <th>Total Clicks</th><th>Clicks Δ</th>
+            <th>Total Impressions</th><th>Impr Δ</th>
+            <th>Brand Clicks</th><th>Brand Δ</th>
+            <th>Non-Brand Clicks</th><th>NB Δ</th>
+          </tr></thead>
+          <tbody id="b2bMomTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="b2b-sub-page" class="b2b-subpanel">
+    <div class="stat-strip" id="b2bPageStats"></div>
+
+    <div class="two-col" style="margin-bottom:16px">
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Pages by Clicks (B2B)</div></div>
+        <div class="chart-wrap"><canvas id="b2bPageClickC"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Pages by Impressions (B2B)</div></div>
+        <div class="chart-wrap"><canvas id="b2bPageImprC"></canvas></div>
+      </div>
+    </div>
+
+    <div class="tbl-card">
+      <div class="tbl-hdr"><div class="chart-title">All B2B Pages</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr id="b2bPgDateRow">
+              <th></th>
+              <th colspan="2" id="b2bPgDateCurrent" style="text-align:center;color:#4f46e5;font-size:10px;border-bottom:2px solid #4f46e5;letter-spacing:0"></th>
+              <th colspan="2" id="b2bPgDatePrev" style="text-align:center;color:#94a3b8;font-size:10px;border-bottom:2px solid #e2e8f0;letter-spacing:0"></th>
+              <th colspan="2"></th>
+            </tr>
+            <tr>
+              <th onclick="srt('b2bPgB',0)">URL ↕</th>
+              <th onclick="srt('b2bPgB',1)">Clicks</th>
+              <th onclick="srt('b2bPgB',2)">Impressions</th>
+              <th onclick="srt('b2bPgB',3)">Prev Clicks</th>
+              <th onclick="srt('b2bPgB',4)">Prev Impr</th>
+              <th onclick="srt('b2bPgB',5)">Clicks Δ</th>
+              <th onclick="srt('b2bPgB',6)">Impr Δ</th>
+            </tr>
+          </thead>
+          <tbody id="b2bPgB"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -397,6 +500,7 @@ const SEED = {
     {week:'9 Nov–15 Nov', clicks:75810, impr:4598447, bClicks:12038,bImpr:170396, nbClicks:63772,nbImpr:4428051},
     {week:'16 Nov–22 Nov',clicks:74571, impr:4979763, bClicks:12224,bImpr:148358, nbClicks:62347,nbImpr:4831405},
     {week:'23 Nov–29 Nov',clicks:72536, impr:5583905, bClicks:12900,bImpr:165984, nbClicks:59636,nbImpr:5417921},
+    {week:'30 Nov–6 Dec',  clicks:74440, impr:6294996, bClicks:13423,bImpr:174557, nbClicks:61017,nbImpr:6120439},
   ],
   mom: [
     {month:"Mar'26",tClicks:541730,tImpr:50098180,bClicks:68403, bImpr:1112787, nbClicks:473327,nbImpr:48985393},
@@ -409,19 +513,41 @@ const SEED = {
     {month:"Oct'26",tClicks:359176,tImpr:47268189,bClicks:56587, bImpr:793475,  nbClicks:302589,nbImpr:46474714},
     {month:"Nov'26",tClicks:320294,tImpr:21154702,bClicks:52700, bImpr:696086,  nbClicks:267594,nbImpr:20458616},
   ],
+  b2bWow: [
+    {week:'2 Nov–8 Nov',  clicks:137, impr:4755, bClicks:41, bImpr:1636, nbClicks:96, nbImpr:3119},
+    {week:'9 Nov–15 Nov', clicks:118, impr:4588, bClicks:38, bImpr:1418, nbClicks:80, nbImpr:3170},
+    {week:'16 Nov–22 Nov',clicks:112, impr:4399, bClicks:30, bImpr:1562, nbClicks:82, nbImpr:2837},
+    {week:'23 Nov–29 Nov',clicks:134, impr:6445, bClicks:41, bImpr:2585, nbClicks:93, nbImpr:3860},
+    {week:'30 Nov–6 Dec',  clicks:118, impr:5763, bClicks:35, bImpr:1969, nbClicks:83, nbImpr:3794},
+  ],
+  b2bMom: [
+    {month:"Jul'26",tClicks:683,tImpr:19061,bClicks:199,bImpr:6595,nbClicks:484,nbImpr:12466},
+    {month:"Aug'26",tClicks:657,tImpr:18569,bClicks:185,bImpr:5691,nbClicks:472,nbImpr:12878},
+    {month:"Sep'26",tClicks:687,tImpr:15591,bClicks:223,bImpr:5016,nbClicks:464,nbImpr:10575},
+    {month:"Oct'26",tClicks:652,tImpr:21140,bClicks:192,bImpr:7016,nbClicks:460,nbImpr:14124},
+    {month:"Nov'26",tClicks:541,tImpr:22032,bClicks:160,bImpr:7790,nbClicks:381,nbImpr:14242},
+  ],
+  b2bPages: [
+    {url:'https://www.oreilly.com/online-learning/teams',           clicks:6,    impr:162,    pc:11,   pi:164,    cd:'-45.5%↓', id:'-1.2%↓'},
+    {url:'https://www.oreilly.com/online-learning/government.html', clicks:13,   impr:446,    pc:14,   pi:392,    cd:'-7.1%↓',  id:'13.8%↑'},
+    {url:'https://www.oreilly.com/online-learning/academic.html',   clicks:96,   impr:5128,   pc:108,  pi:5799,   cd:'-11.1%↓', id:'-11.6%↓'},
+    {url:'https://www.oreilly.com/content-marketing-solutions.html',clicks:3,    impr:27,     pc:1,    pi:90,     cd:'200.0%↑', id:'-70.0%↓'},
+    {url:'https://www.oreilly.com/resources/',                      clicks:20,   impr:913,    pc:31,   pi:998,    cd:'-35.5%↓', id:'-8.5%↓'},
+  ],
   pages: [
-    {url:'https://www.oreilly.com/',                                clicks:10261,impr:151133, pc:9784, pi:146320, cd:'4.9%↑',   id:'3.3%↑'},
-    {url:'https://www.oreilly.com/online-learning/teams.html',      clicks:4,    impr:21,     pc:6,    pi:113,    cd:'-33.3%↓', id:'-81.4%↓'},
-    {url:'https://www.oreilly.com/online-learning/government.html', clicks:14,   impr:392,    pc:24,   pi:277,    cd:'-41.7%↓', id:'41.5%↑'},
-    {url:'https://www.oreilly.com/online-learning/academic.html',   clicks:108,  impr:5799,   pc:82,   pi:4009,   cd:'31.7%↑',  id:'44.6%↑'},
-    {url:'https://www.oreilly.com/online-learning/individuals.html',clicks:0,    impr:0,      pc:0,    pi:0,      cd:'0.0%↑',   id:'0.0%↑'},
-    {url:'https://www.oreilly.com/content-marketing-solutions.html',clicks:1,    impr:90,     pc:0,    pi:0,      cd:'New',     id:'New'},
+    {url:'https://www.oreilly.com/',                                clicks:10954,impr:181544, pc:10261,pi:151133, cd:'6.8%↑',   id:'20.1%↑'},
+    {url:'https://www.oreilly.com/online-learning/teams',           clicks:6,    impr:162,    pc:11,   pi:164,    cd:'-45.5%↓', id:'-1.2%↓'},
+    {url:'https://www.oreilly.com/online-learning/government.html', clicks:13,   impr:446,    pc:14,   pi:392,    cd:'-7.1%↓',  id:'13.8%↑'},
+    {url:'https://www.oreilly.com/online-learning/academic.html',   clicks:96,   impr:5128,   pc:108,  pi:5799,   cd:'-11.1%↓', id:'-11.6%↓'},
+    {url:'https://www.oreilly.com/online-learning/individuals.html',clicks:1,    impr:2,      pc:0,    pi:0,      cd:'New',     id:'New'},
+    {url:'https://www.oreilly.com/content-marketing-solutions.html',clicks:3,    impr:27,     pc:1,    pi:90,     cd:'200.0%↑', id:'-70.0%↓'},
   ],
   rankBucket: [
     {week:'2 Nov–8 Nov', top3:1,top3sv:0, top6:2,top6sv:0, top10:2,top10sv:0, top20:3,top20sv:0, top30:4,top30sv:0, top100:155,top100sv:44960},
     {week:'9 Nov–15 Nov',top3:2,top3sv:0, top6:2,top6sv:0, top10:3,top10sv:0, top20:3,top20sv:0, top30:3,top30sv:0, top100:155,top100sv:44960},
     {week:'16 Nov–22 Nov',top3:10,top3sv:0, top6:13,top6sv:0, top10:16,top10sv:0, top20:17,top20sv:0, top30:18,top30sv:0, top100:155,top100sv:44960},
     {week:'23 Nov–29 Nov',top3:9,top3sv:0, top6:14,top6sv:0, top10:16,top10sv:0, top20:19,top20sv:0, top30:21,top30sv:0, top100:155,top100sv:44960},
+    {week:'30 Nov–6 Dec',  top3:9,top3sv:0, top6:16,top6sv:0, top10:17,top10sv:0, top20:21,top20sv:0, top30:24,top30sv:0, top100:155,top100sv:44960},
   ],
   kws: [
     {kw:'ai fluency',msv:330,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -430,7 +556,7 @@ const SEED = {
     {kw:'software engineer skills',msv:480,url:'https://www.oreilly.com/videos/skills-of-a/9781617299704VE/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'ai upskilling roi',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'oreilly vs coursera',msv:0,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:2,rangeCur:'1-3',rankPrev:2,rangePrev:'1-3',diff:0},
-    {kw:'how to upskill your tech team',msv:0,url:'https://www.oreilly.com/videos/soft-skills-for/0642572043995/',rankCur:37,rangeCur:'31-100',rankPrev:35,rangePrev:'31-100',diff:2},
+    {kw:'how to upskill your tech team',msv:0,url:'https://www.oreilly.com/videos/soft-skills-for/0642572043995/',rankCur:100,rangeCur:'31-100',rankPrev:37,rangePrev:'31-100',diff:63},
     {kw:'upskilling and reskilling',msv:320,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'legacy skills modern technology',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'ad hoc training cost',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -440,13 +566,13 @@ const SEED = {
     {kw:'technical capability scaling',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'cloud devops training trends',msv:0,url:'https://www.oreilly.com/resources/cloud-devops-training-trends-reshaping-engineering-teams-in-2026/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'ai readiness for developers',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'ai engineer skill stack',msv:0,url:'https://learning.oreilly.com/skill/ai-engineering/0642572346362/',rankCur:9,rangeCur:'7-10',rankPrev:100,rangePrev:'31-100',diff:-91},
-    {kw:'enterprise learning platform',msv:140,url:'https://www.oreilly.com/online-learning/teams',rankCur:4,rangeCur:'4-6',rankPrev:100,rangePrev:'31-100',diff:-96},
+    {kw:'ai engineer skill stack',msv:0,url:'https://learning.oreilly.com/skill/ai-engineering/0642572346362/',rankCur:9,rangeCur:'7-10',rankPrev:9,rangePrev:'7-10',diff:0},
+    {kw:'enterprise learning platform',msv:140,url:'https://www.oreilly.com/online-learning/teams',rankCur:4,rangeCur:'4-6',rankPrev:4,rangePrev:'4-6',diff:0},
     {kw:'future of learning',msv:110,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'talent mobility strategy',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'learning resources for agentic ai',msv:0,url:'https://www.oreilly.com/resources/what-are-some-of-the-best-learning-resources-for-teams-learning-agentic-ai/',rankCur:18,rangeCur:'11-20',rankPrev:8,rangePrev:'7-10',diff:10},
+    {kw:'learning resources for agentic ai',msv:0,url:'https://www.oreilly.com/resources/what-are-some-of-the-best-learning-resources-for-teams-learning-agentic-ai/',rankCur:18,rangeCur:'11-20',rankPrev:18,rangePrev:'11-20',diff:0},
     {kw:'resources for upskilling tech team in ai',msv:0,url:'https://www.oreilly.com/resources/top-resources-for-upskilling-tech-teams-in-ai/',rankCur:28,rangeCur:'21-30',rankPrev:28,rangePrev:'21-30',diff:0},
-    {kw:'upskilling for ai literacy',msv:0,url:'https://www.oreilly.com/resources/the-importance-of-upskilling-employees-for-ai-fluency-and-literacy/',rankCur:38,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:-62},
+    {kw:'upskilling for ai literacy',msv:0,url:'https://www.oreilly.com/resources/the-importance-of-upskilling-employees-for-ai-fluency-and-literacy/',rankCur:36,rangeCur:'31-100',rankPrev:38,rangePrev:'31-100',diff:-2},
     {kw:'it soft skills training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'company training platforms',msv:30,url:'https://www.oreilly.com/resources/the-best-company-training-platforms-for-e-learning/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'shadow it training',msv:0,url:'https://www.oreilly.com/videos/comptia-secai-complete/00001CERTMIKECY0001/00001CERTMIKECY0001-CY0001C04V02/',rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -481,7 +607,7 @@ const SEED = {
     {kw:'employee skills',msv:540,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'training plan template',msv:330,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'microlearning',msv:5400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'what is competency based training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'what is competency based training',msv:10,url:null,rankCur:15,rangeCur:'11-20',rankPrev:100,rangePrev:'31-100',diff:-85},
     {kw:'team development',msv:660,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'management skills',msv:2900,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'flight risk meaning',msv:80,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -492,20 +618,20 @@ const SEED = {
     {kw:'job enlargement',msv:590,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'positive leadership',msv:390,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'talent mobility',msv:170,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'openclaw and next phase of ai agents',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'openclaw and next phase of ai agents',msv:0,url:null,rankCur:1,rangeCur:'1-3',rankPrev:100,rangePrev:'31-100',diff:-99},
     {kw:'software in a time of fear',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'cost of agentic failure',msv:0,url:'https://www.oreilly.com/radar/the-hidden-cost-of-agentic-failure/',rankCur:1,rangeCur:'1-3',rankPrev:1,rangePrev:'1-3',diff:0},
-    {kw:'agentic ai failures',msv:10,url:'https://www.oreilly.com/radar/the-hidden-cost-of-agentic-failure/',rankCur:28,rangeCur:'21-30',rankPrev:44,rangePrev:'31-100',diff:-16},
+    {kw:'agentic ai failures',msv:10,url:'https://www.oreilly.com/radar/the-hidden-cost-of-agentic-failure/',rankCur:24,rangeCur:'21-30',rankPrev:28,rangePrev:'21-30',diff:-4},
     {kw:'agentic commerce',msv:4400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'agentic commerce revolution',msv:0,url:'https://www.oreilly.com/radar/the-agentic-commerce-revolution/',rankCur:1,rangeCur:'1-3',rankPrev:2,rangePrev:'1-3',diff:-1},
+    {kw:'agentic commerce revolution',msv:0,url:'https://www.oreilly.com/radar/the-agentic-commerce-revolution/',rankCur:1,rangeCur:'1-3',rankPrev:1,rangePrev:'1-3',diff:0},
     {kw:'grief and nonprofessional programmer',msv:0,url:'https://www.oreilly.com/radar/grief-and-the-nonprofessional-programmer/',rankCur:1,rangeCur:'1-3',rankPrev:1,rangePrev:'1-3',diff:0},
     {kw:'local ai',msv:1300,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'ai code review',msv:1100,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'ai autonomy',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'ai content scaling for enterprise',msv:0,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'ai agent governance',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'ai control plane',msv:170,url:'https://www.oreilly.com/radar/control-planes-for-autonomous-ai-why-governance-has-to-move-inside-the-system/',rankCur:42,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:-58},
-    {kw:'agent skills',msv:4400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
+    {kw:'ai control plane',msv:170,url:'https://www.oreilly.com/radar/control-planes-for-autonomous-ai-why-governance-has-to-move-inside-the-system/',rankCur:49,rangeCur:'31-100',rankPrev:42,rangePrev:'31-100',diff:7},
+    {kw:'agent skills',msv:4400,url:null,rankCur:21,rangeCur:'21-30',rankPrev:100,rangePrev:'31-100',diff:-79},
     {kw:'ai literacy training for employees',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'generative ai training for employees',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'generative ai in learning',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -517,12 +643,12 @@ const SEED = {
     {kw:'corporate training roi',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'custom corporate training',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'bespoke corporate training',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'o reilly alternative',msv:10,url:'https://www.oreilly.com/online-learning/',rankCur:12,rangeCur:'11-20',rankPrev:10,rangePrev:'7-10',diff:2},
+    {kw:'o reilly alternative',msv:10,url:'https://www.oreilly.com/online-learning/',rankCur:14,rangeCur:'11-20',rankPrev:12,rangePrev:'11-20',diff:2},
     {kw:'o reilly competitors',msv:30,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'skillsoft vs o reilly',msv:10,url:'https://www.oreilly.com/',rankCur:4,rangeCur:'4-6',rankPrev:4,rangePrev:'4-6',diff:0},
     {kw:'technical leadership skills',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'engineering leadership development',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'tech lead skills',msv:30,url:'https://www.oreilly.com/videos/soft-skills-for/0642572043995/',rankCur:15,rangeCur:'11-20',rankPrev:13,rangePrev:'11-20',diff:2},
+    {kw:'tech lead skills',msv:30,url:'https://www.oreilly.com/videos/soft-skills-for/0642572043995/',rankCur:14,rangeCur:'11-20',rankPrev:15,rangePrev:'11-20',diff:-1},
     {kw:'enterprise online learning platform',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'online corporate training courses',msv:40,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'training platform for employees',msv:260,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -546,13 +672,13 @@ const SEED = {
     {kw:'ai upskilling programs',msv:50,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'prompt engineering training',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'agentic ai books',msv:390,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:6,rangeCur:'4-6',rankPrev:6,rangePrev:'4-6',diff:0},
-    {kw:'agentic ai book',msv:390,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:7,rangeCur:'7-10',rankPrev:6,rangePrev:'4-6',diff:1},
-    {kw:'building agentic ai systems',msv:210,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:5,rangeCur:'4-6',rankPrev:9,rangePrev:'7-10',diff:-4},
+    {kw:'agentic ai book',msv:390,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:5,rangeCur:'4-6',rankPrev:7,rangePrev:'7-10',diff:-2},
+    {kw:'building agentic ai systems',msv:210,url:'https://www.oreilly.com/library/view/building-agentic-ai/9781803238753/',rankCur:6,rangeCur:'4-6',rankPrev:5,rangePrev:'4-6',diff:1},
     {kw:'digital badges for employees',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'future of corporate learning',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'enterprise learning management system',msv:390,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'corporate learning platform',msv:210,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'best online learning platforms',msv:360,url:'https://www.oreilly.com/',rankCur:64,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:-36},
+    {kw:'best online learning platforms',msv:360,url:'https://www.oreilly.com/',rankCur:100,rangeCur:'31-100',rankPrev:64,rangePrev:'31-100',diff:36},
     {kw:'corporate training strategy',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'corporate training design',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'training software for small business',msv:20,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -566,10 +692,10 @@ const SEED = {
     {kw:'skill based learning',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'workforce readiness assessment',msv:140,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'employee skill gap analysis',msv:10,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
-    {kw:'o reilly vs pluralsight',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:4,rangeCur:'4-6',rankPrev:3,rangePrev:'1-3',diff:1},
-    {kw:'pluralsight vs o reilly',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:3,rangeCur:'1-3',rankPrev:3,rangePrev:'1-3',diff:0},
-    {kw:'o reilly vs linkedin learning',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:2,rangeCur:'1-3',rankPrev:3,rangePrev:'1-3',diff:-1},
-    {kw:'linkedin learning vs o reilly',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:2,rangeCur:'1-3',rankPrev:3,rangePrev:'1-3',diff:-1},
+    {kw:'o reilly vs pluralsight',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:4,rangeCur:'4-6',rankPrev:4,rangePrev:'4-6',diff:0},
+    {kw:'pluralsight vs o reilly',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:4,rangeCur:'4-6',rankPrev:3,rangePrev:'1-3',diff:1},
+    {kw:'o reilly vs linkedin learning',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:3,rangeCur:'1-3',rankPrev:2,rangePrev:'1-3',diff:1},
+    {kw:'linkedin learning vs o reilly',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:3,rangeCur:'1-3',rankPrev:2,rangePrev:'1-3',diff:1},
     {kw:'o reilly vs udemy',msv:10,url:'https://www.oreilly.com/resources/how-does-oreilly-compare-to-other-learning-platforms/',rankCur:3,rangeCur:'1-3',rankPrev:3,rangePrev:'1-3',diff:0},
     {kw:'ai for business',msv:2400,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
     {kw:'artificial intelligence for business',msv:2900,url:null,rankCur:100,rangeCur:'31-100',rankPrev:100,rangePrev:'31-100',diff:0},
@@ -584,7 +710,7 @@ const SEED = {
 
 let D = JSON.parse(JSON.stringify(SEED));
 let wowMetric = 'clicks';
-let pgAll = [], kwAll = [];
+let kwAll = [];
 let kwFilterMode = 'all';
 let sortDirs = {};
 let charts = {};
@@ -604,9 +730,219 @@ function switchTab(id, el) {
 function renderTabCharts(id) {
   if (id==='overview') { renderOverviewCharts(); }
   else if (id==='wow') { renderWowChart(); renderWowTable(); }
-  else if (id==='page') { renderPageCharts(); }
   else if (id==='mom') { renderMomCharts(); renderMomTable(); }
   else if (id==='bucket') { renderBucketChart(); }
+  else if (id==='b2b') { renderB2BWowTable(); renderB2BWowChart(); renderB2BMomSummary(); renderB2BMomTable(); renderB2BMomCharts(); renderB2BPageStats(); renderB2BPageTable(); renderB2BPageCharts(); updateB2BCompareLabel(); }
+}
+
+// ── B2B PERFORMANCE (sub-tabs: WoW / MoM / Page) ─
+function switchB2BSub(sub, el) {
+  document.querySelectorAll('#b2bSubTabs .subtab').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.b2b-subpanel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('b2b-sub-'+sub).classList.add('active');
+  updateB2BCompareLabel(sub);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if (sub==='wow') renderB2BWowChart();
+    else if (sub==='mom') renderB2BMomCharts();
+    else renderB2BPageCharts();
+  }));
+}
+
+function updateB2BCompareLabel(sub) {
+  sub = sub || document.querySelector('#b2bSubTabs .subtab.active')?.dataset.sub || 'wow';
+  const el = document.getElementById('b2bCompareLbl');
+  if (!el) return;
+  if (sub === 'mom') {
+    const m = D.b2bMom || [];
+    if (m.length >= 2) {
+      const cur = m[m.length-1].month, prev = m[m.length-2].month;
+      el.innerHTML = `Comparing <b>${cur}</b> vs <b>${prev}</b>`;
+    } else el.innerHTML = '';
+  } else {
+    const w = D.b2bWow || [];
+    if (w.length >= 2) {
+      const cur = w[w.length-1].week, prev = w[w.length-2].week;
+      el.innerHTML = `Comparing <b>${cur}</b> vs <b>${prev}</b>`;
+    } else el.innerHTML = '';
+  }
+}
+
+function renderB2BWowTable(){
+  const w=D.b2bWow||[]; if(!w.length)return;
+  const lat=w[w.length-1],prev=w.length>1?w[w.length-2]:null;
+  const c=prev?pct(lat.clicks,prev.clicks):null;
+  const ii=prev?pct(lat.impr,prev.impr):null;
+  const nb=prev?pct(lat.nbClicks,prev.nbClicks):null;
+  document.getElementById('b2bWowStats').innerHTML=`
+    <div class="stat-box"><div class="lbl">Total Clicks (${lat.week})</div><div class="val" title="${(+lat.clicks||0).toLocaleString()}">${fmt(lat.clicks)}</div><div class="sub ${c&&+c>=0?'up':'dn'}">${c?`${+c>=0?'↑':'↓'} ${Math.abs(+c)}% WoW`:''}</div></div>
+    <div class="stat-box"><div class="lbl">Total Impressions</div><div class="val" title="${(+lat.impr||0).toLocaleString()}">${fmt(lat.impr)}</div><div class="sub ${ii&&+ii>=0?'up':'dn'}">${ii?`${+ii>=0?'↑':'↓'} ${Math.abs(+ii)}% WoW`:''}</div></div>
+    <div class="stat-box"><div class="lbl">Non-Brand Clicks</div><div class="val" title="${(+lat.nbClicks||0).toLocaleString()}">${fmt(lat.nbClicks)}</div><div class="sub ${nb&&+nb>=0?'up':'dn'}">${nb?`${+nb>=0?'↑':'↓'} ${Math.abs(+nb)}% WoW`:''}</div></div>`;
+  document.getElementById('b2bWowTblBody').innerHTML=w.map((r,i)=>{
+    const prv=i>0?w[i-1]:null;
+    const cp=prv?pct(r.clicks,prv.clicks):null;
+    const ip=prv?pct(r.impr,prv.impr):null;
+    const bp=prv?pct(r.bClicks,prv.bClicks):null;
+    const np=prv?pct(r.nbClicks,prv.nbClicks):null;
+    return`<tr>
+      <td>${r.week}</td>
+      <td>${fmt(r.clicks)}</td><td>${cp!==null?chHtml(cp):'<span class="bn">Base</span>'}</td>
+      <td>${fmt(r.impr)}</td><td>${ip!==null?chHtml(ip):'<span class="bn">Base</span>'}</td>
+      <td>${fmt(r.bClicks)}</td><td>${bp!==null?chHtml(bp):'<span class="bn">Base</span>'}</td>
+      <td>${fmt(r.nbClicks)}</td><td>${np!==null?chHtml(np):'<span class="bn">Base</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderB2BMomSummary(){
+  const m=D.b2bMom||[]; if(!m.length)return;
+  const lat=m[m.length-1],prev=m.length>1?m[m.length-2]:null;
+  const card=(lbl,val,raw,chg)=>{
+    const c=chg!==null?parseFloat(chg):null;
+    return`<div class="mom-card"><div class="m-lbl">${lbl}</div><div class="m-val" title="${(+raw||0).toLocaleString()}">${val}</div>${c!==null?`<div class="m-ch ${c>=0?'up':'dn'}">${c>=0?'↑':'↓'} ${Math.abs(c)}% MoM</div>`:''}</div>`;
+  };
+  document.getElementById('b2bMomSum').innerHTML=[
+    card('Total Clicks ('+lat.month+')',   fmt(lat.tClicks),  lat.tClicks,  prev?pct(lat.tClicks,prev.tClicks):null),
+    card('Total Impressions',              fmt(lat.tImpr),    lat.tImpr,    prev?pct(lat.tImpr,prev.tImpr):null),
+    card('Brand Clicks',                   fmt(lat.bClicks),  lat.bClicks,  prev?pct(lat.bClicks,prev.bClicks):null),
+    card('Non-Brand Clicks',               fmt(lat.nbClicks), lat.nbClicks, prev?pct(lat.nbClicks,prev.nbClicks):null),
+    card('Brand Impressions',              fmt(lat.bImpr),    lat.bImpr,    prev?pct(lat.bImpr,prev.bImpr):null),
+    card('Non-Brand Impressions',          fmt(lat.nbImpr),   lat.nbImpr,   prev?pct(lat.nbImpr,prev.nbImpr):null),
+  ].join('');
+}
+
+function renderB2BMomTable(){
+  const m=D.b2bMom||[];
+  document.getElementById('b2bMomTblBody').innerHTML=m.map((r,i)=>{
+    const prev=i>0?m[i-1]:null;
+    const cp=prev?pct(r.tClicks,prev.tClicks):null;
+    const ip=prev?pct(r.tImpr,prev.tImpr):null;
+    const bp=prev?pct(r.bClicks,prev.bClicks):null;
+    const np=prev?pct(r.nbClicks,prev.nbClicks):null;
+    return`<tr>
+      <td>${r.month}</td>
+      <td>${fmt(r.tClicks)}</td><td>${cp!==null?chHtml(cp):'<span class="bn">Base</span>'}</td>
+      <td>${fmt(r.tImpr)}</td><td>${ip!==null?chHtml(ip):'<span class="bn">Base</span>'}</td>
+      <td>${fmt(r.bClicks)}</td><td>${bp!==null?chHtml(bp):'<span class="bn">Base</span>'}</td>
+      <td>${fmt(r.nbClicks)}</td><td>${np!==null?chHtml(np):'<span class="bn">Base</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderB2BWowChart(){
+  const w=D.b2bWow||[]; if(!w.length)return;
+  if(!document.getElementById('b2bWowC'))return;
+  const labels=w.map(d=>d.week);
+
+  mkChart('b2bWowC','line',{
+    labels,
+    datasets:[
+      {label:'Total Clicks',      data:w.map(d=>d.clicks),yAxisID:'y',  borderColor:CC.blue,  backgroundColor:'rgba(79,70,229,.07)',fill:true, tension:.4,borderWidth:2,pointRadius:5,pointBackgroundColor:CC.blue},
+      {label:'Total Impressions', data:w.map(d=>d.impr), yAxisID:'y2', borderColor:CC.purple,backgroundColor:'transparent',         fill:false,tension:.4,borderWidth:2,borderDash:[6,3],pointRadius:5,pointBackgroundColor:CC.purple},
+    ]
+  },{plugins:{legend:legOpts},scales:{
+    x:{ticks:tickOpts,grid:gridOpts},
+    y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts,position:'left'},
+    y2:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:{display:false},position:'right'},
+  }});
+
+  mkChart('b2bWowBarC','bar',{
+    labels,
+    datasets:[
+      {label:'Brand Clicks',    data:w.map(d=>d.bClicks),  backgroundColor:CC.amber, borderRadius:5},
+      {label:'Non-Brand Clicks',data:w.map(d=>d.nbClicks), backgroundColor:CC.blue,  borderRadius:5},
+    ]
+  },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+
+  const lat=w[w.length-1];
+  const bwEl=document.getElementById('b2bBwLabel'); if(bwEl) bwEl.textContent=lat.week;
+  mkChart('b2bDonutC','doughnut',{
+    labels:['Brand Impressions','Non-Brand Impressions'],
+    datasets:[{data:[lat.bImpr,lat.nbImpr],backgroundColor:[CC.amber,CC.blue],borderColor:'#fff',borderWidth:3}]
+  },{cutout:'62%',plugins:{legend:{...legOpts,position:'bottom'},tooltip:{callbacks:{label:ctx=>ctx.label+': '+fmt(ctx.raw)}}}});
+}
+
+function renderB2BMomCharts(){
+  const m=D.b2bMom||[]; if(!m.length)return;
+  if(!document.getElementById('b2bMomClickC'))return;
+  const labels=m.map(x=>x.month);
+  mkChart('b2bMomClickC','bar',{
+    labels,
+    datasets:[
+      {label:'Brand',    data:m.map(x=>x.bClicks), backgroundColor:CC.amber,borderRadius:5},
+      {label:'Non-Brand',data:m.map(x=>x.nbClicks),backgroundColor:CC.blue, borderRadius:5},
+    ]
+  },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+
+  mkChart('b2bMomImpC','bar',{
+    labels,
+    datasets:[
+      {label:'Brand Impr',    data:m.map(x=>x.bImpr), backgroundColor:CC.amber,borderRadius:5},
+      {label:'Non-Brand Impr',data:m.map(x=>x.nbImpr),backgroundColor:CC.purple,borderRadius:5},
+    ]
+  },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+
+  mkChart('b2bMomComboC','line',{
+    labels,
+    datasets:[
+      {label:'Total Clicks',      data:m.map(x=>x.tClicks),yAxisID:'y',  borderColor:CC.blue,  backgroundColor:'rgba(79,70,229,.07)',fill:true,tension:.4,borderWidth:2,pointRadius:5,pointBackgroundColor:CC.blue},
+      {label:'Total Impressions', data:m.map(x=>x.tImpr), yAxisID:'y2', borderColor:CC.purple,backgroundColor:'transparent',         fill:false,tension:.4,borderWidth:2,borderDash:[6,3],pointRadius:5,pointBackgroundColor:CC.purple},
+    ]
+  },{plugins:{legend:legOpts},scales:{
+    x:{ticks:tickOpts,grid:gridOpts},
+    y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts,position:'left'},
+    y2:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:{display:false},position:'right'},
+  }});
+}
+
+function renderB2BPageStats(){
+  const pages=D.b2bPages||[];
+  const el=document.getElementById('b2bPageStats'); if(!el)return;
+  const totalC=pages.reduce((a,p)=>a+p.clicks,0);
+  const totalI=pages.reduce((a,p)=>a+p.impr,0);
+  const ups=pages.filter(p=>p.cd.includes('↑')).length;
+  el.innerHTML=`
+    <div class="stat-box"><div class="lbl">Total Clicks (tracked pages)</div><div class="val" title="${(+totalC||0).toLocaleString()}">${fmt(totalC)}</div></div>
+    <div class="stat-box"><div class="lbl">Total Impressions</div><div class="val" title="${(+totalI||0).toLocaleString()}">${fmt(totalI)}</div></div>
+    <div class="stat-box"><div class="lbl">Pages Gaining Clicks</div><div class="val">${ups} / ${pages.length}</div></div>`;
+}
+
+function renderB2BPageCharts(){
+  const pages=D.b2bPages||[]; if(!pages.length)return;
+  if(!document.getElementById('b2bPageClickC'))return;
+  const shorten=url=>url.replace('https://www.oreilly.com','').replace('.html','')||'/';
+  const top=pages.slice().sort((a,b)=>b.clicks-a.clicks);
+  const topI=pages.slice().sort((a,b)=>b.impr-a.impr);
+  mkChart('b2bPageClickC','bar',{
+    labels:top.map(p=>shorten(p.url)),
+    datasets:[{label:'Clicks',data:top.map(p=>p.clicks),backgroundColor:CC.blue,borderRadius:6},{label:'Prev Clicks',data:top.map(p=>p.pc),backgroundColor:'#c7d2fe',borderRadius:6}]
+  },{plugins:{legend:legOpts},scales:{x:{ticks:{...tickOpts,maxRotation:30},grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+
+  mkChart('b2bPageImprC','bar',{
+    labels:topI.map(p=>shorten(p.url)),
+    datasets:[{label:'Impressions',data:topI.map(p=>p.impr),backgroundColor:CC.purple,borderRadius:6},{label:'Prev Impr',data:topI.map(p=>p.pi),backgroundColor:'#ddd6fe',borderRadius:6}]
+  },{plugins:{legend:legOpts},scales:{x:{ticks:{...tickOpts,maxRotation:30},grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+}
+
+function renderB2BPageTable(){
+  const pages=D.b2bPages||[];
+  const tbody=document.getElementById('b2bPgB'); if(!tbody)return;
+  if (D.b2bWow && D.b2bWow.length >= 2) {
+    const cur = D.b2bWow[D.b2bWow.length-1].week;
+    const prev = D.b2bWow[D.b2bWow.length-2].week;
+    const el1 = document.getElementById('b2bPgDateCurrent');
+    const el2 = document.getElementById('b2bPgDatePrev');
+    if (el1) el1.textContent = cur;
+    if (el2) el2.textContent = prev;
+  }
+  const na = '<span style="color:#cbd5e1">—</span>';
+  tbody.innerHTML=pages.map(p=>`<tr>
+    <td class="url-c" title="${p.url}">${p.url}</td>
+    <td>${p.clicks?fmt(p.clicks):na}</td><td>${p.impr?fmt(p.impr):na}</td>
+    <td>${p.pc?fmt(p.pc):na}</td>
+    <td>${p.pi?fmt(p.pi):na}</td>
+    <td>${badge(p.cd)}</td><td>${badge(p.id)}</td>
+  </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8">No pages found</td></tr>';
 }
 
 // ── FILE UPLOAD ───────────────────────────────
@@ -783,9 +1119,7 @@ function chHtml(c,suffix=''){const v=parseFloat(c);if(isNaN(v))return'';return`<
 function renderAll(){
   renderKPIs();
   renderWowStats();
-  renderPageStats();
   renderMomSummary();
-  pgAll=[...D.pages]; filterPg();
   kwAll=[...D.kws]; renderKwStats(); filterKw();
   renderBucketStats(); renderBucketTable();
   renderTabCharts(activeTab);
@@ -842,16 +1176,6 @@ function renderWowTable(){
 }
 
 // ── PAGE STATS STRIP ──────────────────────────
-function renderPageStats(){
-  const totalC=D.pages.reduce((a,p)=>a+p.clicks,0);
-  const totalI=D.pages.reduce((a,p)=>a+p.impr,0);
-  const ups=D.pages.filter(p=>p.cd.includes('↑')).length;
-  document.getElementById('pageStats').innerHTML=`
-    <div class="stat-box"><div class="lbl">Total Clicks (tracked pages)</div><div class="val" title="${(+totalC||0).toLocaleString()}">${fmt(totalC)}</div></div>
-    <div class="stat-box"><div class="lbl">Total Impressions</div><div class="val" title="${(+totalI||0).toLocaleString()}">${fmt(totalI)}</div></div>
-    <div class="stat-box"><div class="lbl">Pages Gaining Clicks</div><div class="val">${ups} / ${D.pages.length}</div></div>`;
-}
-
 // ── MOM SUMMARY CARDS ─────────────────────────
 function renderMomSummary(){
   const m=D.mom; if(!m.length)return;
@@ -897,6 +1221,17 @@ function mkChart(id, type, data, options){
   return charts[id];
 }
 
+// Scriptable vertical gradient fill for chart areas (area fills / gradient bars)
+function vGrad(colorTop, colorBottom){
+  return (ctx)=>{
+    const {chart}=ctx; const {ctx:c2d, chartArea}=chart;
+    if(!chartArea) return colorTop;
+    const g=c2d.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    g.addColorStop(0, colorTop); g.addColorStop(1, colorBottom);
+    return g;
+  };
+}
+
 // ── OVERVIEW CHARTS ───────────────────────────
 function renderOverviewCharts(){
   const labels=D.wow.map(d=>d.week);
@@ -927,6 +1262,62 @@ function renderOverviewCharts(){
     labels:D.mom.map(m=>m.month),
     datasets:[{label:'Total Impressions',data:D.mom.map(m=>m.tImpr),backgroundColor:CC.purple,borderRadius:5}]
   },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+
+  renderOverviewB2B();
+}
+
+// ── OVERVIEW: B2B SNAPSHOT ────────────────────
+function renderOverviewB2B(){
+  const w=D.b2bWow||[], m=D.b2bMom||[];
+  const statsEl=document.getElementById('ovB2BStats');
+  if(statsEl && w.length){
+    const lat=w[w.length-1], prev=w.length>1?w[w.length-2]:null;
+    const c=prev?pct(lat.clicks,prev.clicks):null;
+    const ii=prev?pct(lat.impr,prev.impr):null;
+    const bp=prev?pct(lat.bClicks,prev.bClicks):null;
+    statsEl.innerHTML=`
+      <div class="stat-box"><div class="lbl">B2B Clicks (${lat.week})</div><div class="val" title="${(+lat.clicks||0).toLocaleString()}">${fmt(lat.clicks)}</div><div class="sub ${c&&+c>=0?'up':'dn'}">${c?`${+c>=0?'↑':'↓'} ${Math.abs(+c)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">B2B Impressions</div><div class="val" title="${(+lat.impr||0).toLocaleString()}">${fmt(lat.impr)}</div><div class="sub ${ii&&+ii>=0?'up':'dn'}">${ii?`${+ii>=0?'↑':'↓'} ${Math.abs(+ii)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">B2B Brand Clicks</div><div class="val" title="${(+lat.bClicks||0).toLocaleString()}">${fmt(lat.bClicks)}</div><div class="sub ${bp&&+bp>=0?'up':'dn'}">${bp?`${+bp>=0?'↑':'↓'} ${Math.abs(+bp)}% WoW`:''}</div></div>`;
+  }
+  if(document.getElementById('ovB2BWowC') && w.length){
+    mkChart('ovB2BWowC','line',{
+      labels:w.map(d=>d.week),
+      datasets:[
+        {label:'Total Clicks', data:w.map(d=>d.clicks),yAxisID:'y',
+          borderColor:CC.blue, backgroundColor:vGrad('rgba(79,70,229,.38)','rgba(79,70,229,0)'),
+          fill:true, tension:.45, borderWidth:3, pointRadius:5, pointHoverRadius:8,
+          pointBackgroundColor:'#fff', pointBorderColor:CC.blue, pointBorderWidth:2.5,
+          cubicInterpolationMode:'monotone'},
+        {label:'Total Impressions', data:w.map(d=>d.impr),yAxisID:'y2',
+          borderColor:CC.purple, backgroundColor:vGrad('rgba(124,58,237,.22)','rgba(124,58,237,0)'),
+          fill:true, tension:.45, borderWidth:2.5, borderDash:[7,4], pointRadius:5, pointHoverRadius:8,
+          pointBackgroundColor:'#fff', pointBorderColor:CC.purple, pointBorderWidth:2.5,
+          cubicInterpolationMode:'monotone'},
+      ]
+    },{
+      interaction:{mode:'index',intersect:false},
+      plugins:{legend:legOpts,tooltip:{backgroundColor:'#1e293b',padding:10,cornerRadius:8,titleFont:{size:12},bodyFont:{size:11},boxPadding:4}},
+      scales:{
+        x:{ticks:tickOpts,grid:{display:false}},
+        y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts,position:'left'},
+        y2:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:{display:false},position:'right'},
+      }
+    });
+  }
+  if(document.getElementById('ovB2BMomC') && m.length){
+    mkChart('ovB2BMomC','bar',{
+      labels:m.map(x=>x.month),
+      datasets:[
+        {label:'Total Clicks',      data:m.map(x=>x.tClicks),yAxisID:'y',  backgroundColor:CC.blue,  borderRadius:5},
+        {label:'Total Impressions', data:m.map(x=>x.tImpr),  yAxisID:'y2', backgroundColor:CC.purple,borderRadius:5},
+      ]
+    },{plugins:{legend:legOpts},scales:{
+      x:{ticks:tickOpts,grid:{display:false}},
+      y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts,position:'left'},
+      y2:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:{display:false},position:'right'},
+    }});
+  }
 }
 
 // ── WOW CHARTS ────────────────────────────────
@@ -964,22 +1355,6 @@ function renderWowChart(){
   });
 }
 
-// ── PAGE CHARTS ───────────────────────────────
-function renderPageCharts(){
-  const top5=D.pages.slice().sort((a,b)=>b.clicks-a.clicks).slice(0,5);
-  const top5i=D.pages.slice().sort((a,b)=>b.impr-a.impr).slice(0,5);
-  const shorten=url=>url.replace('https://www.oreilly.com','').replace('.html','')||'/';
-  mkChart('pageClickC','bar',{
-    labels:top5.map(p=>shorten(p.url)),
-    datasets:[{label:'Clicks',data:top5.map(p=>p.clicks),backgroundColor:CC.blue,borderRadius:6},{label:'Prev Clicks',data:top5.map(p=>p.pc),backgroundColor:'#c7d2fe',borderRadius:6}]
-  },{plugins:{legend:legOpts},scales:{x:{ticks:{...tickOpts,maxRotation:30},grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
-
-  mkChart('pageImprC','bar',{
-    labels:top5i.map(p=>shorten(p.url)),
-    datasets:[{label:'Impressions',data:top5i.map(p=>p.impr),backgroundColor:CC.purple,borderRadius:6},{label:'Prev Impr',data:top5i.map(p=>p.pi),backgroundColor:'#ddd6fe',borderRadius:6}]
-  },{plugins:{legend:legOpts},scales:{x:{ticks:{...tickOpts,maxRotation:30},grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
-}
-
 // ── MOM CHARTS ────────────────────────────────
 function renderMomCharts(){
   const labels=D.mom.map(m=>m.month);
@@ -1015,26 +1390,6 @@ function renderMomCharts(){
 }
 
 // ── FILTER & SORT ─────────────────────────────
-function filterPg(){
-  // Set date labels from WoW data
-  if (D.wow.length >= 2) {
-    const cur = D.wow[D.wow.length-1].week;
-    const prev = D.wow[D.wow.length-2].week;
-    const el1 = document.getElementById('pgDateCurrent');
-    const el2 = document.getElementById('pgDatePrev');
-    if (el1) el1.textContent = cur;
-    if (el2) el2.textContent = prev;
-  }
-  const na = '<span style="color:#cbd5e1">—</span>';
-  document.getElementById('pgB').innerHTML=pgAll.map(p=>`<tr>
-    <td class="url-c" title="${p.url}">${p.url}</td>
-    <td>${p.clicks?fmt(p.clicks):na}</td><td>${p.impr?fmt(p.impr):na}</td>
-    <td>${p.pc?fmt(p.pc):na}</td>
-    <td>${p.pi?fmt(p.pi):na}</td>
-    <td>${badge(p.cd)}</td><td>${badge(p.id)}</td>
-  </tr>`).join('')||'<tr><td colspan="7" style="text-align:center;padding:20px;color:#94a3b8">No pages found</td></tr>';
-}
-
 function setKwFilter(mode, el){
   kwFilterMode = mode;
   document.querySelectorAll('#kwStatusPills .pill').forEach(p=>p.classList.remove('on'));
