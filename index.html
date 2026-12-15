@@ -69,6 +69,10 @@ body{background:#f1f5f9;color:#0f172a;font-family:-apple-system,BlinkMacSystemFo
 .b2b-compare-label b{color:#1e293b}
 .b2b-subpanel{display:none}
 .b2b-subpanel.active{display:block}
+.conv-subpanel{display:none}
+.conv-subpanel.active{display:block}
+.b2bconv-subpanel{display:none}
+.b2bconv-subpanel.active{display:block}
 
 /* STAT STRIP */
 .stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
@@ -475,46 +479,126 @@ select.si{width:140px}
       </div>
     </div>
 
-    <div class="sec-title">Latest Week Snapshot — <span id="b2bConvWkLbl"></span></div>
-    <div class="two-col">
-      <div class="tbl-card" style="margin-bottom:0">
-        <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search (B2B)</div>
-        <div class="stat-strip" id="b2bConvOrgStats"></div>
+    <div class="subtab-bar" id="b2bConvSubTabs">
+      <div class="subtab active" data-sub="weekly" onclick="switchB2BConvSub('weekly',this)">Weekly</div>
+      <div class="subtab" data-sub="monthly" onclick="switchB2BConvSub('monthly',this)">Monthly</div>
+      <div class="subtab" data-sub="ai" onclick="switchB2BConvSub('ai',this)">AI Sources</div>
+      <div class="subtab" data-sub="page" onclick="switchB2BConvSub('page',this)">Page Performance</div>
+    </div>
+
+    <div id="b2bconv-sub-weekly" class="b2bconv-subpanel active">
+      <div class="sec-title">Latest Week Snapshot — <span id="b2bConvWkLbl"></span></div>
+      <div class="two-col">
+        <div class="tbl-card" style="margin-bottom:0">
+          <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search (B2B)</div>
+          <div class="stat-strip" id="b2bConvOrgStats"></div>
+        </div>
+        <div class="tbl-card" style="margin-bottom:0">
+          <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant (B2B)</div>
+          <div class="stat-strip" id="b2bConvAiStats"></div>
+        </div>
       </div>
-      <div class="tbl-card" style="margin-bottom:0">
-        <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant (B2B)</div>
-        <div class="stat-strip" id="b2bConvAiStats"></div>
+
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-hdr"><div class="chart-title">Weekly Trend — B2B Free Trial Sign-ups</div></div>
+          <div class="chart-wrap"><canvas id="b2bConvFreeTrialC"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-hdr"><div class="chart-title">Weekly Trend — B2B Validated Demo Requests</div></div>
+          <div class="chart-wrap"><canvas id="b2bConvDemoC"></canvas></div>
+        </div>
+      </div>
+
+      <div class="tbl-card">
+        <div class="tbl-hdr"><div class="chart-title">Weekly Detail — B2B Organic Search vs AI Assistant</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2" style="vertical-align:bottom">Week</th>
+                <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
+                <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
+              </tr>
+              <tr>
+                <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+                <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+              </tr>
+            </thead>
+            <tbody id="b2bConvTblBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <div class="two-col">
-      <div class="chart-card">
-        <div class="chart-hdr"><div class="chart-title">Weekly Trend — B2B Free Trial Sign-ups</div></div>
-        <div class="chart-wrap"><canvas id="b2bConvFreeTrialC"></canvas></div>
+    <div id="b2bconv-sub-monthly" class="b2bconv-subpanel">
+      <div class="sec-title">Latest Month Snapshot (B2B) — <span id="b2bConvMomLbl"></span></div>
+      <div class="two-col">
+        <div class="tbl-card" style="margin-bottom:0">
+          <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search (B2B)</div>
+          <div class="stat-strip" id="b2bConvMomOrgStats"></div>
+        </div>
+        <div class="tbl-card" style="margin-bottom:0">
+          <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant (B2B)</div>
+          <div class="stat-strip" id="b2bConvMomAiStats"></div>
+        </div>
       </div>
-      <div class="chart-card">
-        <div class="chart-hdr"><div class="chart-title">Weekly Trend — B2B Validated Demo Requests</div></div>
-        <div class="chart-wrap"><canvas id="b2bConvDemoC"></canvas></div>
+
+      <div class="two-col">
+        <div class="chart-card">
+          <div class="chart-hdr"><div class="chart-title">Monthly Trend — B2B Free Trial Sign-ups</div></div>
+          <div class="chart-wrap"><canvas id="b2bConvMomFreeTrialC"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-hdr"><div class="chart-title">Monthly Trend — B2B Validated Demo Requests</div></div>
+          <div class="chart-wrap"><canvas id="b2bConvMomDemoC"></canvas></div>
+        </div>
+      </div>
+
+      <div class="tbl-card">
+        <div class="tbl-hdr"><div class="chart-title">Monthly Detail — B2B Organic Search vs AI Assistant</div></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2" style="vertical-align:bottom">Month</th>
+                <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
+                <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
+              </tr>
+              <tr>
+                <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+                <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+              </tr>
+            </thead>
+            <tbody id="b2bConvMomTblBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <div class="tbl-card">
-      <div class="tbl-hdr"><div class="chart-title">Weekly Detail — B2B Organic Search vs AI Assistant</div></div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th rowspan="2" style="vertical-align:bottom">Week</th>
-              <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
-              <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
-            </tr>
-            <tr>
-              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
-              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
-            </tr>
-          </thead>
-          <tbody id="b2bConvTblBody"></tbody>
-        </table>
+    <div id="b2bconv-sub-ai" class="b2bconv-subpanel">
+      <div class="sec-title">AI Assistant Leads (B2B) — Which Platform Are They Coming From?</div>
+      <div class="tbl-card">
+        <div style="font-size:12px;color:#64748b;margin-bottom:10px">Breakdown of AI Assistant sessions landing on B2B pages, by the specific referring platform, for <span id="b2bConvAiWkRange"></span>.</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>AI Platform</th><th>Sessions</th><th>Free Trial</th><th>Validated Demo</th></tr></thead>
+            <tbody id="b2bConvAiSrcTblBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="b2bconv-sub-page" class="b2bconv-subpanel">
+      <div class="sec-title">Page-Level Conversions — B2B Landing Pages</div>
+      <div class="tbl-card">
+        <div style="font-size:12px;color:#64748b;margin-bottom:10px">B2B landing pages (Organic Search + AI Assistant combined), for <span id="b2bConvPageWkRange"></span>.</div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>URL</th><th>Sessions</th><th>Free Trial</th><th>Validated Demo</th></tr></thead>
+            <tbody id="b2bConvPageTblBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -531,50 +615,133 @@ select.si{width:140px}
       <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;color:#92400e">
         <b>Note:</b> <code>learning_platform_submitted_request_demo</code> tracks raw button clicks and over-inflates goal conversions, so it is intentionally excluded here in favor of <code>lead_gen_validated_request_demo</code>, which reflects validated demo requests only.
       </div>
+      <div style="margin-bottom:8px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b">
+        <b>Action Item:</b> We recommend flagging this to the O'Reilly engineering/analytics team — <code>learning_platform_submitted_request_demo</code> should be fixed or replaced with a single, accurately-firing event (triggered only on a genuine, validated submission rather than every button click), so goal conversions aren't inflated at the source and this workaround is no longer needed in reporting.
+      </div>
       <div style="color:#64748b">Conversions are split by GA4's Session Default Channel Group: <b>Organic Search</b> (organic traffic) and <b>AI Assistant</b> (GA4's native channel for traffic referred from AI chat/search tools — ChatGPT, Perplexity, Gemini, AI Overviews, etc.). This is an initial baseline for review — scope and metrics can continue to iterate from here.</div>
     </div>
   </div>
 
-  <div class="sec-title">Latest Week Snapshot — <span id="convWkLbl"></span></div>
-  <div class="two-col">
-    <div class="tbl-card" style="margin-bottom:0">
-      <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search</div>
-      <div class="stat-strip" id="convOrgStats"></div>
+  <div class="subtab-bar" id="convSubTabs">
+    <div class="subtab active" data-sub="weekly" onclick="switchConvSub('weekly',this)">Weekly</div>
+    <div class="subtab" data-sub="monthly" onclick="switchConvSub('monthly',this)">Monthly</div>
+    <div class="subtab" data-sub="ai" onclick="switchConvSub('ai',this)">AI Sources</div>
+    <div class="subtab" data-sub="page" onclick="switchConvSub('page',this)">Page Performance</div>
+  </div>
+
+  <div id="conv-sub-weekly" class="conv-subpanel active">
+    <div class="sec-title">Latest Week Snapshot — <span id="convWkLbl"></span></div>
+    <div class="two-col">
+      <div class="tbl-card" style="margin-bottom:0">
+        <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search</div>
+        <div class="stat-strip" id="convOrgStats"></div>
+      </div>
+      <div class="tbl-card" style="margin-bottom:0">
+        <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant</div>
+        <div class="stat-strip" id="convAiStats"></div>
+      </div>
     </div>
-    <div class="tbl-card" style="margin-bottom:0">
-      <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant</div>
-      <div class="stat-strip" id="convAiStats"></div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Weekly Trend — Free Trial Sign-ups</div></div>
+        <div class="chart-wrap"><canvas id="convFreeTrialC"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Weekly Trend — Validated Demo Requests</div></div>
+        <div class="chart-wrap"><canvas id="convDemoC"></canvas></div>
+      </div>
+    </div>
+
+    <div class="tbl-card">
+      <div class="tbl-hdr"><div class="chart-title">Weekly Detail — Organic Search vs AI Assistant</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2" style="vertical-align:bottom">Week</th>
+              <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
+              <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
+            </tr>
+            <tr>
+              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+            </tr>
+          </thead>
+          <tbody id="convTblBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div class="two-col">
-    <div class="chart-card">
-      <div class="chart-hdr"><div class="chart-title">Weekly Trend — Free Trial Sign-ups</div></div>
-      <div class="chart-wrap"><canvas id="convFreeTrialC"></canvas></div>
+  <div id="conv-sub-monthly" class="conv-subpanel">
+    <div class="sec-title">Latest Month Snapshot — <span id="convMomLbl"></span></div>
+    <div class="two-col">
+      <div class="tbl-card" style="margin-bottom:0">
+        <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search</div>
+        <div class="stat-strip" id="convMomOrgStats"></div>
+      </div>
+      <div class="tbl-card" style="margin-bottom:0">
+        <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant</div>
+        <div class="stat-strip" id="convMomAiStats"></div>
+      </div>
     </div>
-    <div class="chart-card">
-      <div class="chart-hdr"><div class="chart-title">Weekly Trend — Validated Demo Requests</div></div>
-      <div class="chart-wrap"><canvas id="convDemoC"></canvas></div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Monthly Trend — Free Trial Sign-ups</div></div>
+        <div class="chart-wrap"><canvas id="convMomFreeTrialC"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Monthly Trend — Validated Demo Requests</div></div>
+        <div class="chart-wrap"><canvas id="convMomDemoC"></canvas></div>
+      </div>
+    </div>
+
+    <div class="tbl-card">
+      <div class="tbl-hdr"><div class="chart-title">Monthly Detail — Organic Search vs AI Assistant</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2" style="vertical-align:bottom">Month</th>
+              <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
+              <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
+            </tr>
+            <tr>
+              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+            </tr>
+          </thead>
+          <tbody id="convMomTblBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div class="tbl-card">
-    <div class="tbl-hdr"><div class="chart-title">Weekly Detail — Organic Search vs AI Assistant</div></div>
-    <div class="tbl-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th rowspan="2" style="vertical-align:bottom">Week</th>
-            <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
-            <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
-          </tr>
-          <tr>
-            <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
-            <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
-          </tr>
-        </thead>
-        <tbody id="convTblBody"></tbody>
-      </table>
+  <div id="conv-sub-ai" class="conv-subpanel">
+    <div class="sec-title">AI Assistant Leads — Which Platform Are They Coming From?</div>
+    <div class="tbl-card" style="margin-bottom:18px">
+      <div style="font-size:12px;color:#64748b;margin-bottom:10px">Breakdown of AI Assistant sessions by the specific referring platform (GA4 Source/Medium), site-wide, for <span id="convAiWkRange"></span>.</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>AI Platform</th><th>Sessions</th><th>Free Trial</th><th>Validated Demo</th><th>% of AI Sessions</th></tr></thead>
+          <tbody id="convAiSrcTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="conv-sub-page" class="conv-subpanel">
+    <div class="sec-title">Page-Level Conversions — Top Converting Pages</div>
+    <div class="tbl-card">
+      <div style="font-size:12px;color:#64748b;margin-bottom:10px">Top landing pages by combined Free Trial + Validated Demo conversions (Organic Search + AI Assistant), for <span id="convPageWkRangeAll"></span>.</div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>URL</th><th>Sessions</th><th>Free Trial</th><th>Validated Demo</th></tr></thead>
+          <tbody id="convPageAllTblBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </div>
@@ -686,6 +853,58 @@ const SEED = {
     {week:'23 Nov–29 Nov', orgSessions:188, orgFreeTrial:2,  orgDemo:1, aiSessions:9,  aiFreeTrial:0, aiDemo:0},
     {week:'30 Nov–6 Dec',  orgSessions:189, orgFreeTrial:8,  orgDemo:2, aiSessions:10, aiFreeTrial:0, aiDemo:0},
     {week:'7 Dec–13 Dec',  orgSessions:214, orgFreeTrial:7,  orgDemo:1, aiSessions:9,  aiFreeTrial:0, aiDemo:0},
+  ],
+  convMom: [
+    {month:"Jul'26", orgSessions:597724, orgFreeTrial:14238, orgDemo:58, aiSessions:36689, aiFreeTrial:1535, aiDemo:2},
+    {month:"Aug'26", orgSessions:622009, orgFreeTrial:16347, orgDemo:53, aiSessions:58502, aiFreeTrial:2562, aiDemo:5},
+    {month:"Sep'26", orgSessions:644988, orgFreeTrial:16761, orgDemo:70, aiSessions:74275, aiFreeTrial:3590, aiDemo:5},
+    {month:"Oct'26", orgSessions:621957, orgFreeTrial:15843, orgDemo:60, aiSessions:71063, aiFreeTrial:3402, aiDemo:5},
+    {month:"Nov'26", orgSessions:568851, orgFreeTrial:13759, orgDemo:43, aiSessions:87166, aiFreeTrial:4376, aiDemo:1},
+  ],
+  b2bConvMom: [
+    {month:"Jul'26", orgSessions:1128, orgFreeTrial:42, orgDemo:10, aiSessions:32, aiFreeTrial:1, aiDemo:0},
+    {month:"Aug'26", orgSessions:1154, orgFreeTrial:20, orgDemo:11, aiSessions:58, aiFreeTrial:1, aiDemo:1},
+    {month:"Sep'26", orgSessions:1065, orgFreeTrial:15, orgDemo:3,  aiSessions:55, aiFreeTrial:2, aiDemo:1},
+    {month:"Oct'26", orgSessions:965,  orgFreeTrial:22, orgDemo:7,  aiSessions:55, aiFreeTrial:1, aiDemo:0},
+    {month:"Nov'26", orgSessions:896,  orgFreeTrial:25, orgDemo:5,  aiSessions:64, aiFreeTrial:1, aiDemo:0},
+  ],
+  convAiSources: [
+    {src:'ChatGPT',     sessions:113425, freeTrial:5714, demo:3},
+    {src:'Gemini',      sessions:4680,   freeTrial:137,  demo:0},
+    {src:'Perplexity',  sessions:2250,   freeTrial:97,   demo:0},
+    {src:'Claude',      sessions:1965,   freeTrial:44,   demo:0},
+    {src:'Copilot',     sessions:41,     freeTrial:0,    demo:0},
+    {src:'Poe',         sessions:9,      freeTrial:2,    demo:0},
+    {src:'Other AI',    sessions:3,      freeTrial:0,    demo:0},
+  ],
+  b2bConvAiSources: [
+    {src:'ChatGPT',    sessions:74, freeTrial:1, demo:0},
+    {src:'Gemini',     sessions:3,  freeTrial:0, demo:0},
+    {src:'Perplexity', sessions:2,  freeTrial:0, demo:0},
+    {src:'Claude',     sessions:1,  freeTrial:0, demo:0},
+  ],
+  convPages: [
+    {url:'https://www.oreilly.com/',                                                              sessions:77225, freeTrial:3116, demo:11},
+    {url:'https://www.oreilly.com/member/login',                                                   sessions:32207, freeTrial:1510, demo:3},
+    {url:'https://www.oreilly.com/start-trial',                                                    sessions:4597,  freeTrial:926,  demo:1},
+    {url:'https://www.oreilly.com/library/view/ai-engineering/9781098166298',                      sessions:11772, freeTrial:477,  demo:0},
+    {url:'https://www.oreilly.com/library/view/evals-for-ai/9798341660717',                        sessions:7362,  freeTrial:406,  demo:0},
+    {url:'https://www.oreilly.com/online-learning',                                                 sessions:7816,  freeTrial:361,  demo:20},
+    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058',sessions:6339,  freeTrial:335,  demo:0},
+    {url:'https://www.oreilly.com/library/view/agentic-engineering/0642572392291',                 sessions:3218,  freeTrial:264,  demo:0},
+    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063',sessions:8709,  freeTrial:221,  demo:0},
+    {url:'https://www.oreilly.com/online-learning/pricing',                                        sessions:5224,  freeTrial:155,  demo:0},
+    {url:'https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681',                sessions:3143,  freeTrial:139,  demo:0},
+    {url:'https://www.oreilly.com/online-learning/individuals',                                    sessions:1191,  freeTrial:137,  demo:0},
+    {url:'https://www.oreilly.com/library/view/site-reliability-engineering/9798341607675',        sessions:1907,  freeTrial:128,  demo:0},
+    {url:'https://www.oreilly.com/library/view/agentic-engineering/0642572392291/introduction01.html',sessions:2238, freeTrial:114, demo:0},
+    {url:'https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298',                sessions:2207,  freeTrial:98,   demo:0},
+  ],
+  b2bConvPages: [
+    {url:'https://www.oreilly.com/online-learning/teams',            sessions:548, freeTrial:16, demo:1},
+    {url:'https://www.oreilly.com/online-learning/academic.html',    sessions:562, freeTrial:19, demo:7},
+    {url:'https://www.oreilly.com/online-learning/government.html',  sessions:174, freeTrial:2,  demo:0},
+    {url:'https://www.oreilly.com/content-marketing-solutions.html', sessions:34,  freeTrial:0,  demo:0},
   ],
   pages: [
     {url:'https://www.oreilly.com/',                                clicks:10954,impr:181544, pc:10261,pi:151133, cd:'6.8%↑',   id:'20.1%↑'},
@@ -886,7 +1105,7 @@ function renderTabCharts(id) {
   else if (id==='mom') { renderMomCharts(); renderMomTable(); }
   else if (id==='bucket') { renderBucketChart(); }
   else if (id==='b2b') { renderB2BWowTable(); renderB2BWowChart(); renderB2BMomSummary(); renderB2BMomTable(); renderB2BMomCharts(); renderB2BPageStats(); renderB2BPageTable(); renderB2BPageCharts(); renderB2BConversions(); updateB2BCompareLabel(); }
-  else if (id==='conv') { renderConversions(); }
+  else if (id==='conv') { renderConversions(); renderConvAiSources(); renderConvPageTables(); if(document.getElementById('conv-sub-monthly')?.classList.contains('active')) renderConvMonthly(); }
 }
 
 // ── CONVERSIONS (Organic Search vs AI Assistant) ─
@@ -945,8 +1164,137 @@ function renderConversions(){
   }
 }
 
+// ── CONVERSIONS SUB-TABS (Weekly / Monthly / AI Sources / Page Performance) ─
+function switchConvSub(sub, el) {
+  document.querySelectorAll('#convSubTabs .subtab').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.conv-subpanel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('conv-sub-'+sub).classList.add('active');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if (sub==='weekly') renderConversions();
+    else if (sub==='monthly') renderConvMonthly();
+    else if (sub==='ai') renderConvAiSources();
+    else if (sub==='page') renderConvPageTables();
+  }));
+}
+
+function renderConvMonthly(){
+  const m=D.convMom||[]; if(!m.length)return;
+  const lat=m[m.length-1], prev=m.length>1?m[m.length-2]:null;
+  const lbl=document.getElementById('convMomLbl'); if(lbl) lbl.textContent=lat.month;
+
+  const orgStats=document.getElementById('convMomOrgStats');
+  if(orgStats){
+    const sP=prev?pct(lat.orgSessions,prev.orgSessions):null;
+    const fP=prev?pct(lat.orgFreeTrial,prev.orgFreeTrial):null;
+    const dP=prev?pct(lat.orgDemo,prev.orgDemo):null;
+    orgStats.innerHTML=`
+      <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+lat.orgSessions||0).toLocaleString()}">${fmt(lat.orgSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% MoM`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(lat.orgFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% MoM`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(lat.orgDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% MoM`:''}</div></div>`;
+  }
+  const aiStats=document.getElementById('convMomAiStats');
+  if(aiStats){
+    const sP=prev?pct(lat.aiSessions,prev.aiSessions):null;
+    const fP=prev?pct(lat.aiFreeTrial,prev.aiFreeTrial):null;
+    const dP=prev?pct(lat.aiDemo,prev.aiDemo):null;
+    aiStats.innerHTML=`
+      <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+lat.aiSessions||0).toLocaleString()}">${fmt(lat.aiSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% MoM`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(lat.aiFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% MoM`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(lat.aiDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% MoM`:''}</div></div>`;
+  }
+
+  if(document.getElementById('convMomFreeTrialC')){
+    mkChart('convMomFreeTrialC','line',{
+      labels:m.map(d=>d.month),
+      datasets:[
+        {label:'Organic Search',data:m.map(d=>d.orgFreeTrial),borderColor:CC.blue,backgroundColor:'rgba(79,70,229,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.blue},
+        {label:'AI Assistant',  data:m.map(d=>d.aiFreeTrial), borderColor:CC.purple,backgroundColor:'rgba(124,58,237,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.purple},
+      ]
+    },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+  }
+  if(document.getElementById('convMomDemoC')){
+    mkChart('convMomDemoC','bar',{
+      labels:m.map(d=>d.month),
+      datasets:[
+        {label:'Organic Search',data:m.map(d=>d.orgDemo),backgroundColor:CC.blue,borderRadius:5},
+        {label:'AI Assistant',  data:m.map(d=>d.aiDemo), backgroundColor:CC.purple,borderRadius:5},
+      ]
+    },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,stepSize:1,callback:v=>fmt(v)},grid:gridOpts}}});
+  }
+
+  const tbody=document.getElementById('convMomTblBody');
+  if(tbody){
+    tbody.innerHTML=m.map(d=>`<tr>
+      <td style="font-weight:600">${d.month}</td>
+      <td>${fmt(d.orgSessions)}</td><td>${fmt(d.orgFreeTrial)}</td><td>${fmt(d.orgDemo)}</td>
+      <td>${fmt(d.aiSessions)}</td><td>${fmt(d.aiFreeTrial)}</td><td>${fmt(d.aiDemo)}</td>
+    </tr>`).join('');
+  }
+}
+
+function convWkRangeLbl(){
+  const c=D.conv||[]; if(!c.length) return '';
+  const first=c[0].week.split('–')[0], last=c[c.length-1].week.split('–')[1]||c[c.length-1].week;
+  return `${first}–${last}`;
+}
+
+function renderConvAiSources(){
+  const rangeLbl=convWkRangeLbl();
+  const r1=document.getElementById('convAiWkRange'); if(r1) r1.textContent=rangeLbl;
+
+  const a=D.convAiSources||[];
+  const totalAi=a.reduce((s,d)=>s+(+d.sessions||0),0);
+  const tbody=document.getElementById('convAiSrcTblBody');
+  if(tbody){
+    tbody.innerHTML=a.map(d=>{
+      const share=totalAi?((+d.sessions/totalAi)*100).toFixed(1):'0.0';
+      return `<tr>
+        <td style="font-weight:600">${d.src}</td>
+        <td>${fmt(d.sessions)}</td><td>${fmt(d.freeTrial)}</td><td>${fmt(d.demo)}</td>
+        <td>${share}%</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+function renderConvPageTables(){
+  const rangeLbl=convWkRangeLbl();
+  const r2=document.getElementById('convPageWkRangeAll'); if(r2) r2.textContent=rangeLbl;
+
+  const all=D.convPages||[];
+  const allTbody=document.getElementById('convPageAllTblBody');
+  if(allTbody){
+    allTbody.innerHTML=all.map(p=>`<tr>
+      <td><a href="${p.url}" target="_blank" rel="noopener" style="color:#4f46e5;text-decoration:none">${p.url.replace('https://www.oreilly.com','')||'/'}</a></td>
+      <td>${fmt(p.sessions)}</td><td>${fmt(p.freeTrial)}</td><td>${fmt(p.demo)}</td>
+    </tr>`).join('');
+  }
+}
+
+// ── B2B CONVERSIONS SUB-TABS (Weekly / Monthly / AI Sources / Page Performance) ─
+function switchB2BConvSub(sub, el) {
+  document.querySelectorAll('#b2bConvSubTabs .subtab').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.b2bconv-subpanel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('b2bconv-sub-'+sub).classList.add('active');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    if (sub==='weekly') renderB2BConvWeekly();
+    else if (sub==='monthly') renderB2BConvMonthly();
+    else if (sub==='ai') renderB2BConvAiSrc();
+    else if (sub==='page') renderB2BConvPages();
+  }));
+}
+
 // ── B2B CONVERSIONS (Organic Search vs AI Assistant, B2B pages only) ─
 function renderB2BConversions(){
+  renderB2BConvWeekly();
+  renderB2BConvMonthly();
+  renderB2BConvAiSrc();
+  renderB2BConvPages();
+}
+
+function renderB2BConvWeekly(){
   const c=D.b2bConv||[]; if(!c.length)return;
   const lat=c[c.length-1], prev=c.length>1?c[c.length-2]:null;
   const lbl=document.getElementById('b2bConvWkLbl'); if(lbl) lbl.textContent=lat.week;
@@ -997,6 +1345,89 @@ function renderB2BConversions(){
       <td style="font-weight:600">${d.week}</td>
       <td>${fmt(d.orgSessions)}</td><td>${fmt(d.orgFreeTrial)}</td><td>${fmt(d.orgDemo)}</td>
       <td>${fmt(d.aiSessions)}</td><td>${fmt(d.aiFreeTrial)}</td><td>${fmt(d.aiDemo)}</td>
+    </tr>`).join('');
+  }
+}
+
+function renderB2BConvMonthly(){
+  const m=D.b2bConvMom||[];
+  if(m.length){
+    const mlat=m[m.length-1], mprev=m.length>1?m[m.length-2]:null;
+    const mlbl=document.getElementById('b2bConvMomLbl'); if(mlbl) mlbl.textContent=mlat.month;
+
+    const mOrgStats=document.getElementById('b2bConvMomOrgStats');
+    if(mOrgStats){
+      const sP=mprev?pct(mlat.orgSessions,mprev.orgSessions):null;
+      const fP=mprev?pct(mlat.orgFreeTrial,mprev.orgFreeTrial):null;
+      const dP=mprev?pct(mlat.orgDemo,mprev.orgDemo):null;
+      mOrgStats.innerHTML=`
+        <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+mlat.orgSessions||0).toLocaleString()}">${fmt(mlat.orgSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% MoM`:''}</div></div>
+        <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(mlat.orgFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% MoM`:''}</div></div>
+        <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(mlat.orgDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% MoM`:''}</div></div>`;
+    }
+    const mAiStats=document.getElementById('b2bConvMomAiStats');
+    if(mAiStats){
+      const sP=mprev?pct(mlat.aiSessions,mprev.aiSessions):null;
+      const fP=mprev?pct(mlat.aiFreeTrial,mprev.aiFreeTrial):null;
+      const dP=mprev?pct(mlat.aiDemo,mprev.aiDemo):null;
+      mAiStats.innerHTML=`
+        <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+mlat.aiSessions||0).toLocaleString()}">${fmt(mlat.aiSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% MoM`:''}</div></div>
+        <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(mlat.aiFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% MoM`:''}</div></div>
+        <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(mlat.aiDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% MoM`:''}</div></div>`;
+    }
+
+    if(document.getElementById('b2bConvMomFreeTrialC')){
+      mkChart('b2bConvMomFreeTrialC','line',{
+        labels:m.map(d=>d.month),
+        datasets:[
+          {label:'Organic Search',data:m.map(d=>d.orgFreeTrial),borderColor:CC.blue,backgroundColor:'rgba(79,70,229,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.blue},
+          {label:'AI Assistant',  data:m.map(d=>d.aiFreeTrial), borderColor:CC.purple,backgroundColor:'rgba(124,58,237,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.purple},
+        ]
+      },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+    }
+    if(document.getElementById('b2bConvMomDemoC')){
+      mkChart('b2bConvMomDemoC','bar',{
+        labels:m.map(d=>d.month),
+        datasets:[
+          {label:'Organic Search',data:m.map(d=>d.orgDemo),backgroundColor:CC.blue,borderRadius:5},
+          {label:'AI Assistant',  data:m.map(d=>d.aiDemo), backgroundColor:CC.purple,borderRadius:5},
+        ]
+      },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,stepSize:1,callback:v=>fmt(v)},grid:gridOpts}}});
+    }
+
+    const mtbody=document.getElementById('b2bConvMomTblBody');
+    if(mtbody){
+      mtbody.innerHTML=m.map(d=>`<tr>
+        <td style="font-weight:600">${d.month}</td>
+        <td>${fmt(d.orgSessions)}</td><td>${fmt(d.orgFreeTrial)}</td><td>${fmt(d.orgDemo)}</td>
+        <td>${fmt(d.aiSessions)}</td><td>${fmt(d.aiFreeTrial)}</td><td>${fmt(d.aiDemo)}</td>
+      </tr>`).join('');
+    }
+  }
+}
+
+function renderB2BConvAiSrc(){
+  const wkRange=convWkRangeLbl();
+  const aiR=document.getElementById('b2bConvAiWkRange'); if(aiR) aiR.textContent=wkRange;
+  const aiSrc=D.b2bConvAiSources||[];
+  const aiTbody=document.getElementById('b2bConvAiSrcTblBody');
+  if(aiTbody){
+    aiTbody.innerHTML=aiSrc.map(d=>`<tr>
+      <td style="font-weight:600">${d.src}</td>
+      <td>${fmt(d.sessions)}</td><td>${fmt(d.freeTrial)}</td><td>${fmt(d.demo)}</td>
+    </tr>`).join('');
+  }
+}
+
+function renderB2BConvPages(){
+  const wkRange=convWkRangeLbl();
+  const pgR=document.getElementById('b2bConvPageWkRange'); if(pgR) pgR.textContent=wkRange;
+  const pages=D.b2bConvPages||[];
+  const pgTbody=document.getElementById('b2bConvPageTblBody');
+  if(pgTbody){
+    pgTbody.innerHTML=pages.map(p=>`<tr>
+      <td><a href="${p.url}" target="_blank" rel="noopener" style="color:#4f46e5;text-decoration:none">${p.url.replace('https://www.oreilly.com','')||'/'}</a></td>
+      <td>${fmt(p.sessions)}</td><td>${fmt(p.freeTrial)}</td><td>${fmt(p.demo)}</td>
     </tr>`).join('');
   }
 }
