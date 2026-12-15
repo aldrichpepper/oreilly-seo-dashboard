@@ -144,6 +144,7 @@ select.si{width:140px}
   <div class="tab" onclick="switchTab('kw',this)">Keyword Rank</div>
   <div class="tab" onclick="switchTab('bucket',this)">Rank Bucket</div>
   <div class="tab" onclick="switchTab('b2b',this)">B2B Performance</div>
+  <div class="tab" onclick="switchTab('conv',this)">Conversions</div>
 </div>
 
 <!-- ═══════════════ TAB: OVERVIEW ═══════════════ -->
@@ -346,6 +347,7 @@ select.si{width:140px}
     <div class="subtab active" data-sub="wow" onclick="switchB2BSub('wow',this)">WoW Performance</div>
     <div class="subtab" data-sub="mom" onclick="switchB2BSub('mom',this)">MoM Performance</div>
     <div class="subtab" data-sub="page" onclick="switchB2BSub('page',this)">Page Performance</div>
+    <div class="subtab" data-sub="conv" onclick="switchB2BSub('conv',this)">Conversions</div>
   </div>
   <div class="b2b-compare-label" id="b2bCompareLbl"></div>
 
@@ -464,6 +466,117 @@ select.si{width:140px}
       </div>
     </div>
   </div>
+
+  <div id="b2b-sub-conv" class="b2b-subpanel">
+    <div class="tbl-card" style="margin-bottom:18px">
+      <div class="chart-title" style="margin-bottom:10px">B2B Conversion Tracking</div>
+      <div style="font-size:12px;color:#374151;line-height:1.7">
+        <div style="color:#64748b">Same methodology as the main Conversions tab (<code>learning_platform_sign_up_free_trial</code> for Free Trial, <code>lead_gen_validated_request_demo</code> for Demo Request), scoped to sessions that landed on a B2B page (<code>/online-learning/teams</code>, <code>/online-learning/government.html</code>, <code>/online-learning/academic.html</code>, <code>/content-marketing-solutions.html</code>), split by Organic Search vs AI Assistant.</div>
+      </div>
+    </div>
+
+    <div class="sec-title">Latest Week Snapshot — <span id="b2bConvWkLbl"></span></div>
+    <div class="two-col">
+      <div class="tbl-card" style="margin-bottom:0">
+        <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search (B2B)</div>
+        <div class="stat-strip" id="b2bConvOrgStats"></div>
+      </div>
+      <div class="tbl-card" style="margin-bottom:0">
+        <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant (B2B)</div>
+        <div class="stat-strip" id="b2bConvAiStats"></div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Weekly Trend — B2B Free Trial Sign-ups</div></div>
+        <div class="chart-wrap"><canvas id="b2bConvFreeTrialC"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-hdr"><div class="chart-title">Weekly Trend — B2B Validated Demo Requests</div></div>
+        <div class="chart-wrap"><canvas id="b2bConvDemoC"></canvas></div>
+      </div>
+    </div>
+
+    <div class="tbl-card">
+      <div class="tbl-hdr"><div class="chart-title">Weekly Detail — B2B Organic Search vs AI Assistant</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th rowspan="2" style="vertical-align:bottom">Week</th>
+              <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
+              <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
+            </tr>
+            <tr>
+              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+              <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+            </tr>
+          </thead>
+          <tbody id="b2bConvTblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TAB: CONVERSIONS ═══════════════ -->
+<div id="tab-conv" class="panel">
+  <div class="sec-title">Conversion Tracking Setup</div>
+  <div class="tbl-card" style="margin-bottom:18px">
+    <div class="chart-title" style="margin-bottom:10px">Primary Events &amp; Methodology</div>
+    <div style="font-size:12px;color:#374151;line-height:1.7">
+      <div style="margin-bottom:8px"><b>learning_platform_sign_up_free_trial</b> — Free Trial sign-up. Tracked as a GA4 Key Event.</div>
+      <div style="margin-bottom:8px"><b>lead_gen_validated_request_demo</b> — Validated demo request. Tracked as a GA4 Key Event and used here as the <i>demo request</i> metric.</div>
+      <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;color:#92400e">
+        <b>Note:</b> <code>learning_platform_submitted_request_demo</code> tracks raw button clicks and over-inflates goal conversions, so it is intentionally excluded here in favor of <code>lead_gen_validated_request_demo</code>, which reflects validated demo requests only.
+      </div>
+      <div style="color:#64748b">Conversions are split by GA4's Session Default Channel Group: <b>Organic Search</b> (organic traffic) and <b>AI Assistant</b> (GA4's native channel for traffic referred from AI chat/search tools — ChatGPT, Perplexity, Gemini, AI Overviews, etc.). This is an initial baseline for review — scope and metrics can continue to iterate from here.</div>
+    </div>
+  </div>
+
+  <div class="sec-title">Latest Week Snapshot — <span id="convWkLbl"></span></div>
+  <div class="two-col">
+    <div class="tbl-card" style="margin-bottom:0">
+      <div class="chart-title" style="margin-bottom:10px;color:#4f46e5">Organic Search</div>
+      <div class="stat-strip" id="convOrgStats"></div>
+    </div>
+    <div class="tbl-card" style="margin-bottom:0">
+      <div class="chart-title" style="margin-bottom:10px;color:#7c3aed">AI Assistant</div>
+      <div class="stat-strip" id="convAiStats"></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="chart-card">
+      <div class="chart-hdr"><div class="chart-title">Weekly Trend — Free Trial Sign-ups</div></div>
+      <div class="chart-wrap"><canvas id="convFreeTrialC"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-hdr"><div class="chart-title">Weekly Trend — Validated Demo Requests</div></div>
+      <div class="chart-wrap"><canvas id="convDemoC"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tbl-card">
+    <div class="tbl-hdr"><div class="chart-title">Weekly Detail — Organic Search vs AI Assistant</div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2" style="vertical-align:bottom">Week</th>
+            <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Organic Search</th>
+            <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">AI Assistant</th>
+          </tr>
+          <tr>
+            <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+            <th>Sessions</th><th>Free Trial</th><th>Validated Demo</th>
+          </tr>
+        </thead>
+        <tbody id="convTblBody"></tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -557,6 +670,22 @@ const SEED = {
     {url:'https://www.oreilly.com/resources/designing-corporate-training-solutions-that-deliver-real-roi/',clicks:0,impr:0,pc:0,pi:0,cd:'0.0%↑',id:'0.0%↑'},
     {url:'https://www.oreilly.com/resources/ai-ethics-training-for-developers-building-responsible-ai-systems-that-ship/',clicks:0,impr:0,pc:0,pi:0,cd:'0.0%↑',id:'0.0%↑'},
     {url:'https://www.oreilly.com/resources/the-role-of-corporate-e-learning-in-continuous-technical-upskilling/',clicks:0,impr:0,pc:0,pi:0,cd:'0.0%↑',id:'0.0%↑'},
+  ],
+  conv: [
+    {week:'2 Nov–8 Nov',   orgSessions:131029,orgFreeTrial:3066,orgDemo:11, aiSessions:21247,aiFreeTrial:1066,aiDemo:0},
+    {week:'9 Nov–15 Nov',  orgSessions:130619,orgFreeTrial:3378,orgDemo:15, aiSessions:20563,aiFreeTrial:1072,aiDemo:0},
+    {week:'16 Nov–22 Nov', orgSessions:133022,orgFreeTrial:3375,orgDemo:6,  aiSessions:19749,aiFreeTrial:1006,aiDemo:0},
+    {week:'23 Nov–29 Nov', orgSessions:131955,orgFreeTrial:2989,orgDemo:10, aiSessions:20009,aiFreeTrial:939, aiDemo:1},
+    {week:'30 Nov–6 Dec',  orgSessions:135706,orgFreeTrial:3183,orgDemo:4,  aiSessions:20763,aiFreeTrial:1011,aiDemo:0},
+    {week:'7 Dec–13 Dec',  orgSessions:138497,orgFreeTrial:3663,orgDemo:6,  aiSessions:19781,aiFreeTrial:900, aiDemo:2},
+  ],
+  b2bConv: [
+    {week:'2 Nov–8 Nov',   orgSessions:228, orgFreeTrial:12, orgDemo:0, aiSessions:12, aiFreeTrial:0, aiDemo:0},
+    {week:'9 Nov–15 Nov',  orgSessions:217, orgFreeTrial:5,  orgDemo:4, aiSessions:16, aiFreeTrial:1, aiDemo:0},
+    {week:'16 Nov–22 Nov', orgSessions:207, orgFreeTrial:2,  orgDemo:0, aiSessions:24, aiFreeTrial:0, aiDemo:0},
+    {week:'23 Nov–29 Nov', orgSessions:188, orgFreeTrial:2,  orgDemo:1, aiSessions:9,  aiFreeTrial:0, aiDemo:0},
+    {week:'30 Nov–6 Dec',  orgSessions:189, orgFreeTrial:8,  orgDemo:2, aiSessions:10, aiFreeTrial:0, aiDemo:0},
+    {week:'7 Dec–13 Dec',  orgSessions:214, orgFreeTrial:7,  orgDemo:1, aiSessions:9,  aiFreeTrial:0, aiDemo:0},
   ],
   pages: [
     {url:'https://www.oreilly.com/',                                clicks:10954,impr:181544, pc:10261,pi:151133, cd:'6.8%↑',   id:'20.1%↑'},
@@ -756,7 +885,120 @@ function renderTabCharts(id) {
   else if (id==='wow') { renderWowChart(); renderWowTable(); }
   else if (id==='mom') { renderMomCharts(); renderMomTable(); }
   else if (id==='bucket') { renderBucketChart(); }
-  else if (id==='b2b') { renderB2BWowTable(); renderB2BWowChart(); renderB2BMomSummary(); renderB2BMomTable(); renderB2BMomCharts(); renderB2BPageStats(); renderB2BPageTable(); renderB2BPageCharts(); updateB2BCompareLabel(); }
+  else if (id==='b2b') { renderB2BWowTable(); renderB2BWowChart(); renderB2BMomSummary(); renderB2BMomTable(); renderB2BMomCharts(); renderB2BPageStats(); renderB2BPageTable(); renderB2BPageCharts(); renderB2BConversions(); updateB2BCompareLabel(); }
+  else if (id==='conv') { renderConversions(); }
+}
+
+// ── CONVERSIONS (Organic Search vs AI Assistant) ─
+function renderConversions(){
+  const c=D.conv||[]; if(!c.length)return;
+  const lat=c[c.length-1], prev=c.length>1?c[c.length-2]:null;
+  const lbl=document.getElementById('convWkLbl'); if(lbl) lbl.textContent=lat.week;
+
+  const orgStats=document.getElementById('convOrgStats');
+  if(orgStats){
+    const sP=prev?pct(lat.orgSessions,prev.orgSessions):null;
+    const fP=prev?pct(lat.orgFreeTrial,prev.orgFreeTrial):null;
+    const dP=prev?pct(lat.orgDemo,prev.orgDemo):null;
+    orgStats.innerHTML=`
+      <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+lat.orgSessions||0).toLocaleString()}">${fmt(lat.orgSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(lat.orgFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(lat.orgDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% WoW`:''}</div></div>`;
+  }
+  const aiStats=document.getElementById('convAiStats');
+  if(aiStats){
+    const sP=prev?pct(lat.aiSessions,prev.aiSessions):null;
+    const fP=prev?pct(lat.aiFreeTrial,prev.aiFreeTrial):null;
+    const dP=prev?pct(lat.aiDemo,prev.aiDemo):null;
+    aiStats.innerHTML=`
+      <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+lat.aiSessions||0).toLocaleString()}">${fmt(lat.aiSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(lat.aiFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(lat.aiDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% WoW`:''}</div></div>`;
+  }
+
+  if(document.getElementById('convFreeTrialC')){
+    mkChart('convFreeTrialC','line',{
+      labels:c.map(d=>d.week),
+      datasets:[
+        {label:'Organic Search',data:c.map(d=>d.orgFreeTrial),borderColor:CC.blue,backgroundColor:'rgba(79,70,229,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.blue},
+        {label:'AI Assistant',  data:c.map(d=>d.aiFreeTrial), borderColor:CC.purple,backgroundColor:'rgba(124,58,237,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.purple},
+      ]
+    },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+  }
+  if(document.getElementById('convDemoC')){
+    mkChart('convDemoC','bar',{
+      labels:c.map(d=>d.week),
+      datasets:[
+        {label:'Organic Search',data:c.map(d=>d.orgDemo),backgroundColor:CC.blue,borderRadius:5},
+        {label:'AI Assistant',  data:c.map(d=>d.aiDemo), backgroundColor:CC.purple,borderRadius:5},
+      ]
+    },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,stepSize:1,callback:v=>fmt(v)},grid:gridOpts}}});
+  }
+
+  const tbody=document.getElementById('convTblBody');
+  if(tbody){
+    tbody.innerHTML=c.map(d=>`<tr>
+      <td style="font-weight:600">${d.week}</td>
+      <td>${fmt(d.orgSessions)}</td><td>${fmt(d.orgFreeTrial)}</td><td>${fmt(d.orgDemo)}</td>
+      <td>${fmt(d.aiSessions)}</td><td>${fmt(d.aiFreeTrial)}</td><td>${fmt(d.aiDemo)}</td>
+    </tr>`).join('');
+  }
+}
+
+// ── B2B CONVERSIONS (Organic Search vs AI Assistant, B2B pages only) ─
+function renderB2BConversions(){
+  const c=D.b2bConv||[]; if(!c.length)return;
+  const lat=c[c.length-1], prev=c.length>1?c[c.length-2]:null;
+  const lbl=document.getElementById('b2bConvWkLbl'); if(lbl) lbl.textContent=lat.week;
+
+  const orgStats=document.getElementById('b2bConvOrgStats');
+  if(orgStats){
+    const sP=prev?pct(lat.orgSessions,prev.orgSessions):null;
+    const fP=prev?pct(lat.orgFreeTrial,prev.orgFreeTrial):null;
+    const dP=prev?pct(lat.orgDemo,prev.orgDemo):null;
+    orgStats.innerHTML=`
+      <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+lat.orgSessions||0).toLocaleString()}">${fmt(lat.orgSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(lat.orgFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(lat.orgDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% WoW`:''}</div></div>`;
+  }
+  const aiStats=document.getElementById('b2bConvAiStats');
+  if(aiStats){
+    const sP=prev?pct(lat.aiSessions,prev.aiSessions):null;
+    const fP=prev?pct(lat.aiFreeTrial,prev.aiFreeTrial):null;
+    const dP=prev?pct(lat.aiDemo,prev.aiDemo):null;
+    aiStats.innerHTML=`
+      <div class="stat-box"><div class="lbl">Sessions</div><div class="val" title="${(+lat.aiSessions||0).toLocaleString()}">${fmt(lat.aiSessions)}</div><div class="sub ${sP&&+sP>=0?'up':'dn'}">${sP?`${+sP>=0?'↑':'↓'} ${Math.abs(+sP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Free Trial Sign-ups</div><div class="val">${fmt(lat.aiFreeTrial)}</div><div class="sub ${fP&&+fP>=0?'up':'dn'}">${fP?`${+fP>=0?'↑':'↓'} ${Math.abs(+fP)}% WoW`:''}</div></div>
+      <div class="stat-box"><div class="lbl">Validated Demo Requests</div><div class="val">${fmt(lat.aiDemo)}</div><div class="sub ${dP&&+dP>=0?'up':'dn'}">${dP?`${+dP>=0?'↑':'↓'} ${Math.abs(+dP)}% WoW`:''}</div></div>`;
+  }
+
+  if(document.getElementById('b2bConvFreeTrialC')){
+    mkChart('b2bConvFreeTrialC','line',{
+      labels:c.map(d=>d.week),
+      datasets:[
+        {label:'Organic Search',data:c.map(d=>d.orgFreeTrial),borderColor:CC.blue,backgroundColor:'rgba(79,70,229,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.blue},
+        {label:'AI Assistant',  data:c.map(d=>d.aiFreeTrial), borderColor:CC.purple,backgroundColor:'rgba(124,58,237,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:4,pointBackgroundColor:CC.purple},
+      ]
+    },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,callback:v=>fmt(v)},grid:gridOpts}}});
+  }
+  if(document.getElementById('b2bConvDemoC')){
+    mkChart('b2bConvDemoC','bar',{
+      labels:c.map(d=>d.week),
+      datasets:[
+        {label:'Organic Search',data:c.map(d=>d.orgDemo),backgroundColor:CC.blue,borderRadius:5},
+        {label:'AI Assistant',  data:c.map(d=>d.aiDemo), backgroundColor:CC.purple,borderRadius:5},
+      ]
+    },{plugins:{legend:legOpts},scales:{x:{ticks:tickOpts,grid:{display:false}},y:{ticks:{...tickOpts,stepSize:1,callback:v=>fmt(v)},grid:gridOpts}}});
+  }
+
+  const tbody=document.getElementById('b2bConvTblBody');
+  if(tbody){
+    tbody.innerHTML=c.map(d=>`<tr>
+      <td style="font-weight:600">${d.week}</td>
+      <td>${fmt(d.orgSessions)}</td><td>${fmt(d.orgFreeTrial)}</td><td>${fmt(d.orgDemo)}</td>
+      <td>${fmt(d.aiSessions)}</td><td>${fmt(d.aiFreeTrial)}</td><td>${fmt(d.aiDemo)}</td>
+    </tr>`).join('');
+  }
 }
 
 // ── B2B PERFORMANCE (sub-tabs: WoW / MoM / Page) ─
@@ -769,6 +1011,7 @@ function switchB2BSub(sub, el) {
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if (sub==='wow') renderB2BWowChart();
     else if (sub==='mom') renderB2BMomCharts();
+    else if (sub==='conv') renderB2BConversions();
     else renderB2BPageCharts();
   }));
 }
