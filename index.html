@@ -590,12 +590,22 @@ select.si{width:140px}
     </div>
 
     <div id="b2bconv-sub-page" class="b2bconv-subpanel">
-      <div class="sec-title">Page-Level Conversions — B2B Landing Pages</div>
+      <div class="sec-title">Page-Level Conversions — B2B Landing Pages (Oct vs Nov)</div>
       <div class="tbl-card">
-        <div style="font-size:12px;color:#64748b;margin-bottom:10px">B2B landing pages (Organic Search + AI Assistant combined), for <span id="b2bConvPageWkRange"></span>.</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:10px">Monthly comparison for B2B landing pages (Organic Search + AI Assistant combined).</div>
         <div class="tbl-wrap">
           <table>
-            <thead><tr><th>URL</th><th>Sessions</th><th>Free Trial</th><th>Validated Demo</th></tr></thead>
+            <thead>
+              <tr>
+                <th rowspan="2" style="vertical-align:bottom">URL</th>
+                <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Oct'26</th>
+                <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">Nov'26</th>
+              </tr>
+              <tr>
+                <th>Sessions</th><th>Free Trial</th><th>Demo</th>
+                <th>Sessions</th><th>Free Trial</th><th>Demo</th>
+              </tr>
+            </thead>
             <tbody id="b2bConvPageTblBody"></tbody>
           </table>
         </div>
@@ -612,12 +622,6 @@ select.si{width:140px}
     <div style="font-size:12px;color:#374151;line-height:1.7">
       <div style="margin-bottom:8px"><b>learning_platform_sign_up_free_trial</b> — Free Trial sign-up. Tracked as a GA4 Key Event.</div>
       <div style="margin-bottom:8px"><b>lead_gen_validated_request_demo</b> — Validated demo request. Tracked as a GA4 Key Event and used here as the <i>demo request</i> metric.</div>
-      <div style="margin-bottom:8px;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;color:#92400e">
-        <b>Note:</b> <code>learning_platform_submitted_request_demo</code> tracks raw button clicks and over-inflates goal conversions, so it is intentionally excluded here in favor of <code>lead_gen_validated_request_demo</code>, which reflects validated demo requests only.
-      </div>
-      <div style="margin-bottom:8px;padding:10px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b">
-        <b>Action Item:</b> We recommend flagging this to the O'Reilly engineering/analytics team — <code>learning_platform_submitted_request_demo</code> should be fixed or replaced with a single, accurately-firing event (triggered only on a genuine, validated submission rather than every button click), so goal conversions aren't inflated at the source and this workaround is no longer needed in reporting.
-      </div>
       <div style="color:#64748b">Conversions are split by GA4's Session Default Channel Group: <b>Organic Search</b> (organic traffic) and <b>AI Assistant</b> (GA4's native channel for traffic referred from AI chat/search tools — ChatGPT, Perplexity, Gemini, AI Overviews, etc.). This is an initial baseline for review — scope and metrics can continue to iterate from here.</div>
     </div>
   </div>
@@ -733,12 +737,22 @@ select.si{width:140px}
   </div>
 
   <div id="conv-sub-page" class="conv-subpanel">
-    <div class="sec-title">Page-Level Conversions — Top Converting Pages</div>
+    <div class="sec-title">Page-Level Conversions — Top Converting Pages (Oct vs Nov)</div>
     <div class="tbl-card">
-      <div style="font-size:12px;color:#64748b;margin-bottom:10px">Top landing pages by combined Free Trial + Validated Demo conversions (Organic Search + AI Assistant), for <span id="convPageWkRangeAll"></span>.</div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:10px">Top landing pages by combined Free Trial + Validated Demo conversions (Organic Search + AI Assistant), monthly comparison.</div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>URL</th><th>Sessions</th><th>Free Trial</th><th>Validated Demo</th></tr></thead>
+          <thead>
+            <tr>
+              <th rowspan="2" style="vertical-align:bottom">URL</th>
+              <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Oct'26</th>
+              <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">Nov'26</th>
+            </tr>
+            <tr>
+              <th>Sessions</th><th>Free Trial</th><th>Demo</th>
+              <th>Sessions</th><th>Free Trial</th><th>Demo</th>
+            </tr>
+          </thead>
           <tbody id="convPageAllTblBody"></tbody>
         </table>
       </div>
@@ -885,28 +899,28 @@ const SEED = {
     {src:'Perplexity', sessions:2,  freeTrial:0, demo:0},
     {src:'Claude',     sessions:1,  freeTrial:0, demo:0},
   ],
-  convPages: [
-    {url:'https://www.oreilly.com/',                                                              sessions:77225, freeTrial:3116, demo:11},
-    {url:'https://www.oreilly.com/member/login',                                                   sessions:32207, freeTrial:1510, demo:3},
-    {url:'https://www.oreilly.com/start-trial',                                                    sessions:4597,  freeTrial:926,  demo:1},
-    {url:'https://www.oreilly.com/library/view/ai-engineering/9781098166298',                      sessions:11772, freeTrial:477,  demo:0},
-    {url:'https://www.oreilly.com/library/view/evals-for-ai/9798341660717',                        sessions:7362,  freeTrial:406,  demo:0},
-    {url:'https://www.oreilly.com/online-learning',                                                 sessions:7816,  freeTrial:361,  demo:20},
-    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058',sessions:6339,  freeTrial:335,  demo:0},
-    {url:'https://www.oreilly.com/library/view/agentic-engineering/0642572392291',                 sessions:3218,  freeTrial:264,  demo:0},
-    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063',sessions:8709,  freeTrial:221,  demo:0},
-    {url:'https://www.oreilly.com/online-learning/pricing',                                        sessions:5224,  freeTrial:155,  demo:0},
-    {url:'https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681',                sessions:3143,  freeTrial:139,  demo:0},
-    {url:'https://www.oreilly.com/online-learning/individuals',                                    sessions:1191,  freeTrial:137,  demo:0},
-    {url:'https://www.oreilly.com/library/view/site-reliability-engineering/9798341607675',        sessions:1907,  freeTrial:128,  demo:0},
-    {url:'https://www.oreilly.com/library/view/agentic-engineering/0642572392291/introduction01.html',sessions:2238, freeTrial:114, demo:0},
-    {url:'https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298',                sessions:2207,  freeTrial:98,   demo:0},
+  convPagesMonthly: [
+    {url:'https://www.oreilly.com/',                                                              octSessions:56384,octFreeTrial:2343,octDemo:22, novSessions:53948,novFreeTrial:2165,novDemo:11},
+    {url:'https://www.oreilly.com/member/login',                                                   octSessions:22937,octFreeTrial:1073,octDemo:1,  novSessions:22319,novFreeTrial:1058,novDemo:3},
+    {url:'https://www.oreilly.com/start-trial',                                                    octSessions:3908, octFreeTrial:762, octDemo:0,  novSessions:3230, novFreeTrial:617, novDemo:1},
+    {url:'https://www.oreilly.com/library/view/ai-engineering/9781098166298',                      octSessions:9537, octFreeTrial:379, octDemo:0,  novSessions:8366, novFreeTrial:346, novDemo:0},
+    {url:'https://www.oreilly.com/online-learning',                                                 octSessions:5680, octFreeTrial:293, octDemo:23, novSessions:5459, novFreeTrial:258, novDemo:15},
+    {url:'https://www.oreilly.com/library/view/evals-for-ai/9798341660717',                        octSessions:2589, octFreeTrial:172, octDemo:0,  novSessions:5277, novFreeTrial:337, novDemo:0},
+    {url:'https://www.oreilly.com/library/view/the-forward-deployed/0642572416485',                octSessions:7089, octFreeTrial:347, octDemo:0,  novSessions:1329, novFreeTrial:82,  novDemo:0},
+    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058',octSessions:4616, octFreeTrial:212, octDemo:0,  novSessions:4261, novFreeTrial:202, novDemo:0},
+    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063',octSessions:5868, octFreeTrial:142, octDemo:0,  novSessions:5824, novFreeTrial:147, novDemo:0},
+    {url:'https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681',                octSessions:2656, octFreeTrial:160, octDemo:0,  novSessions:2146, novFreeTrial:85,  novDemo:0},
+    {url:'https://www.oreilly.com/library/view/system-design-from/0642572384012',                  octSessions:6514, octFreeTrial:234, octDemo:0,  novSessions:518,  novFreeTrial:9,   novDemo:0},
+    {url:'https://www.oreilly.com/library/view/site-reliability-engineering/9798341607675',        octSessions:2123, octFreeTrial:127, octDemo:0,  novSessions:1480, novFreeTrial:102, novDemo:0},
+    {url:'https://www.oreilly.com/library/view/hands-on-machine-learning/9781098125967',           octSessions:1652, octFreeTrial:121, octDemo:0,  novSessions:1040, novFreeTrial:69,  novDemo:0},
+    {url:'https://www.oreilly.com/online-learning/pricing',                                        octSessions:2504, octFreeTrial:69,  octDemo:0,  novSessions:3477, novFreeTrial:104, novDemo:0},
+    {url:'https://www.oreilly.com/online-learning/individuals',                                    octSessions:675,  octFreeTrial:54,  octDemo:0,  novSessions:815,  novFreeTrial:98,  novDemo:0},
   ],
-  b2bConvPages: [
-    {url:'https://www.oreilly.com/online-learning/teams',            sessions:548, freeTrial:16, demo:1},
-    {url:'https://www.oreilly.com/online-learning/academic.html',    sessions:562, freeTrial:19, demo:7},
-    {url:'https://www.oreilly.com/online-learning/government.html',  sessions:174, freeTrial:2,  demo:0},
-    {url:'https://www.oreilly.com/content-marketing-solutions.html', sessions:34,  freeTrial:0,  demo:0},
+  b2bConvPagesMonthly: [
+    {url:'https://www.oreilly.com/online-learning/teams',            octSessions:360, octFreeTrial:7,  octDemo:1, novSessions:404, novFreeTrial:10, novDemo:1},
+    {url:'https://www.oreilly.com/online-learning/academic.html',    octSessions:439, octFreeTrial:12, octDemo:2, novSessions:402, novFreeTrial:15, novDemo:4},
+    {url:'https://www.oreilly.com/online-learning/government.html',  octSessions:195, octFreeTrial:4,  octDemo:4, novSessions:129, novFreeTrial:1,  novDemo:0},
+    {url:'https://www.oreilly.com/content-marketing-solutions.html', octSessions:23,  octFreeTrial:0,  octDemo:0, novSessions:29,  novFreeTrial:0,  novDemo:0},
   ],
   pages: [
     {url:'https://www.oreilly.com/',clicks:10033,impr:157770, pc:10954,pi:181544, cd:'-8.4%↓', id:'-13.1%↓'},
@@ -1262,15 +1276,13 @@ function renderConvAiSources(){
 }
 
 function renderConvPageTables(){
-  const rangeLbl=convWkRangeLbl();
-  const r2=document.getElementById('convPageWkRangeAll'); if(r2) r2.textContent=rangeLbl;
-
-  const all=D.convPages||[];
+  const all=D.convPagesMonthly||[];
   const allTbody=document.getElementById('convPageAllTblBody');
   if(allTbody){
     allTbody.innerHTML=all.map(p=>`<tr>
       <td><a href="${p.url}" target="_blank" rel="noopener" style="color:#4f46e5;text-decoration:none">${p.url.replace('https://www.oreilly.com','')||'/'}</a></td>
-      <td>${fmt(p.sessions)}</td><td>${fmt(p.freeTrial)}</td><td>${fmt(p.demo)}</td>
+      <td>${fmt(p.octSessions)}</td><td>${fmt(p.octFreeTrial)}</td><td>${fmt(p.octDemo)}</td>
+      <td>${fmt(p.novSessions)}</td><td>${fmt(p.novFreeTrial)}</td><td>${fmt(p.novDemo)}</td>
     </tr>`).join('');
   }
 }
@@ -1423,14 +1435,13 @@ function renderB2BConvAiSrc(){
 }
 
 function renderB2BConvPages(){
-  const wkRange=convWkRangeLbl();
-  const pgR=document.getElementById('b2bConvPageWkRange'); if(pgR) pgR.textContent=wkRange;
-  const pages=D.b2bConvPages||[];
+  const pages=D.b2bConvPagesMonthly||[];
   const pgTbody=document.getElementById('b2bConvPageTblBody');
   if(pgTbody){
     pgTbody.innerHTML=pages.map(p=>`<tr>
       <td><a href="${p.url}" target="_blank" rel="noopener" style="color:#4f46e5;text-decoration:none">${p.url.replace('https://www.oreilly.com','')||'/'}</a></td>
-      <td>${fmt(p.sessions)}</td><td>${fmt(p.freeTrial)}</td><td>${fmt(p.demo)}</td>
+      <td>${fmt(p.octSessions)}</td><td>${fmt(p.octFreeTrial)}</td><td>${fmt(p.octDemo)}</td>
+      <td>${fmt(p.novSessions)}</td><td>${fmt(p.novFreeTrial)}</td><td>${fmt(p.novDemo)}</td>
     </tr>`).join('');
   }
 }
