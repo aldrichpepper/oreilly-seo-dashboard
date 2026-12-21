@@ -590,7 +590,15 @@ select.si{width:140px}
     </div>
 
     <div id="b2bconv-sub-page" class="b2bconv-subpanel">
-      <div class="sec-title">Page-Level Conversions — B2B Landing Pages (Oct vs Nov)</div>
+      <div class="sec-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <span>Page-Level Conversions — B2B Landing Pages (<span id="b2bConvPageTitleRange">Oct vs Nov</span>)</span>
+        <select id="b2bConvPageMonthSel" onchange="renderB2BConvPages()" style="font-size:12px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;color:#334155;background:#fff">
+          <option value="oct_nov" selected>Oct'26 vs Nov'26</option>
+          <option value="sep_oct">Sep'26 vs Oct'26</option>
+          <option value="aug_sep">Aug'26 vs Sep'26</option>
+          <option value="jul_aug">Jul'26 vs Aug'26</option>
+        </select>
+      </div>
       <div class="tbl-card">
         <div style="font-size:12px;color:#64748b;margin-bottom:10px">Monthly comparison for B2B landing pages (Organic Search + AI Assistant combined).</div>
         <div class="tbl-wrap">
@@ -598,8 +606,8 @@ select.si{width:140px}
             <thead>
               <tr>
                 <th rowspan="2" style="vertical-align:bottom">URL</th>
-                <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Oct'26</th>
-                <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">Nov'26</th>
+                <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5" id="b2bConvPageColA">Oct'26</th>
+                <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed" id="b2bConvPageColB">Nov'26</th>
               </tr>
               <tr>
                 <th>Sessions</th><th>Free Trial</th><th>Demo</th>
@@ -737,7 +745,15 @@ select.si{width:140px}
   </div>
 
   <div id="conv-sub-page" class="conv-subpanel">
-    <div class="sec-title">Page-Level Conversions — Top Converting Pages (Oct vs Nov)</div>
+    <div class="sec-title" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <span>Page-Level Conversions — Top Converting Pages (<span id="convPageTitleRange">Oct vs Nov</span>)</span>
+      <select id="convPageMonthSel" onchange="renderConvPageTables()" style="font-size:12px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;color:#334155;background:#fff">
+        <option value="oct_nov" selected>Oct'26 vs Nov'26</option>
+        <option value="sep_oct">Sep'26 vs Oct'26</option>
+        <option value="aug_sep">Aug'26 vs Sep'26</option>
+        <option value="jul_aug">Jul'26 vs Aug'26</option>
+      </select>
+    </div>
     <div class="tbl-card">
       <div style="font-size:12px;color:#64748b;margin-bottom:10px">Top landing pages by combined Free Trial + Validated Demo conversions (Organic Search + AI Assistant), monthly comparison.</div>
       <div class="tbl-wrap">
@@ -745,8 +761,8 @@ select.si{width:140px}
           <thead>
             <tr>
               <th rowspan="2" style="vertical-align:bottom">URL</th>
-              <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5">Oct'26</th>
-              <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed">Nov'26</th>
+              <th colspan="3" style="text-align:center;color:#4f46e5;border-bottom:2px solid #4f46e5" id="convPageColA">Oct'26</th>
+              <th colspan="3" style="text-align:center;color:#7c3aed;border-bottom:2px solid #7c3aed" id="convPageColB">Nov'26</th>
             </tr>
             <tr>
               <th>Sessions</th><th>Free Trial</th><th>Demo</th>
@@ -899,28 +915,30 @@ const SEED = {
     {src:'Perplexity', sessions:2,  freeTrial:0, demo:0},
     {src:'Claude',     sessions:1,  freeTrial:0, demo:0},
   ],
+  convMonthKeys: ['jul','aug','sep','oct','nov'],
+  convMonthLabels: {jul:"Jul'26", aug:"Aug'26", sep:"Sep'26", oct:"Oct'26", nov:"Nov'26"},
   convPagesMonthly: [
-    {url:'https://www.oreilly.com/',                                                              octSessions:56384,octFreeTrial:2343,octDemo:22, novSessions:53948,novFreeTrial:2165,novDemo:11},
-    {url:'https://www.oreilly.com/member/login',                                                   octSessions:22937,octFreeTrial:1073,octDemo:1,  novSessions:22319,novFreeTrial:1058,novDemo:3},
-    {url:'https://www.oreilly.com/start-trial',                                                    octSessions:3908, octFreeTrial:762, octDemo:0,  novSessions:3230, novFreeTrial:617, novDemo:1},
-    {url:'https://www.oreilly.com/library/view/ai-engineering/9781098166298',                      octSessions:9537, octFreeTrial:379, octDemo:0,  novSessions:8366, novFreeTrial:346, novDemo:0},
-    {url:'https://www.oreilly.com/online-learning',                                                 octSessions:5680, octFreeTrial:293, octDemo:23, novSessions:5459, novFreeTrial:258, novDemo:15},
-    {url:'https://www.oreilly.com/library/view/evals-for-ai/9798341660717',                        octSessions:2589, octFreeTrial:172, octDemo:0,  novSessions:5277, novFreeTrial:337, novDemo:0},
-    {url:'https://www.oreilly.com/library/view/the-forward-deployed/0642572416485',                octSessions:7089, octFreeTrial:347, octDemo:0,  novSessions:1329, novFreeTrial:82,  novDemo:0},
-    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058',octSessions:4616, octFreeTrial:212, octDemo:0,  novSessions:4261, novFreeTrial:202, novDemo:0},
-    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063',octSessions:5868, octFreeTrial:142, octDemo:0,  novSessions:5824, novFreeTrial:147, novDemo:0},
-    {url:'https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681',                octSessions:2656, octFreeTrial:160, octDemo:0,  novSessions:2146, novFreeTrial:85,  novDemo:0},
-    {url:'https://www.oreilly.com/library/view/system-design-from/0642572384012',                  octSessions:6514, octFreeTrial:234, octDemo:0,  novSessions:518,  novFreeTrial:9,   novDemo:0},
-    {url:'https://www.oreilly.com/library/view/site-reliability-engineering/9798341607675',        octSessions:2123, octFreeTrial:127, octDemo:0,  novSessions:1480, novFreeTrial:102, novDemo:0},
-    {url:'https://www.oreilly.com/library/view/hands-on-machine-learning/9781098125967',           octSessions:1652, octFreeTrial:121, octDemo:0,  novSessions:1040, novFreeTrial:69,  novDemo:0},
-    {url:'https://www.oreilly.com/online-learning/pricing',                                        octSessions:2504, octFreeTrial:69,  octDemo:0,  novSessions:3477, novFreeTrial:104, novDemo:0},
-    {url:'https://www.oreilly.com/online-learning/individuals',                                    octSessions:675,  octFreeTrial:54,  octDemo:0,  novSessions:815,  novFreeTrial:98,  novDemo:0},
+    {url:'https://www.oreilly.com/',                                                              m:{jul:{s:50127,f:2111,d:19},aug:{s:47220,f:2115,d:16},sep:{s:49709,f:2072,d:29},oct:{s:56384,f:2343,d:22},nov:{s:53948,f:2165,d:11}}},
+    {url:'https://www.oreilly.com/member/login',                                                   m:{jul:{s:24651,f:1011,d:3}, aug:{s:21745,f:996, d:3}, sep:{s:23729,f:1030,d:3}, oct:{s:22937,f:1073,d:1}, nov:{s:22319,f:1058,d:3}}},
+    {url:'https://www.oreilly.com/start-trial',                                                    m:{jul:{s:2777, f:708, d:1}, aug:{s:3440, f:733, d:0}, sep:{s:3494, f:835, d:0}, oct:{s:3908, f:762, d:0}, nov:{s:3230, f:617, d:1}}},
+    {url:'https://www.oreilly.com/library/view/ai-engineering/9781098166298',                      m:{jul:{s:8594, f:300, d:0}, aug:{s:7633, f:277, d:0}, sep:{s:7460, f:245, d:0}, oct:{s:9537, f:379, d:0}, nov:{s:8366, f:346, d:0}}},
+    {url:'https://www.oreilly.com/online-learning',                                                 m:{jul:{s:4937, f:257, d:12},aug:{s:4201, f:292, d:11},sep:{s:4451, f:257, d:26},oct:{s:5680, f:293, d:23},nov:{s:5459, f:258, d:15}}},
+    {url:'https://www.oreilly.com/library/view/evals-for-ai/9798341660717',                        m:{jul:{s:833,  f:70,  d:0}, aug:{s:1050, f:77,  d:0}, sep:{s:1267, f:73,  d:0}, oct:{s:2589, f:172, d:0}, nov:{s:5277, f:337, d:0}}},
+    {url:'https://www.oreilly.com/library/view/the-forward-deployed/0642572416485',                m:{jul:{s:0,    f:0,   d:0}, aug:{s:0,    f:0,   d:0}, sep:{s:0,    f:0,   d:0}, oct:{s:7089, f:347, d:0}, nov:{s:1329, f:82,  d:0}}},
+    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781098119058',m:{jul:{s:5104, f:211, d:0}, aug:{s:5409, f:223, d:0}, sep:{s:5222, f:239, d:0}, oct:{s:4616, f:212, d:0}, nov:{s:4261, f:202, d:0}}},
+    {url:'https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063',m:{jul:{s:7472, f:163, d:0}, aug:{s:6533, f:177, d:0}, sep:{s:5772, f:142, d:0}, oct:{s:5868, f:142, d:0}, nov:{s:5824, f:147, d:0}}},
+    {url:'https://www.oreilly.com/library/view/an-illustrated-guide/9798341662681',                m:{jul:{s:686,  f:28,  d:0}, aug:{s:1090, f:68,  d:0}, sep:{s:3963, f:269, d:0}, oct:{s:2656, f:160, d:0}, nov:{s:2146, f:85,  d:0}}},
+    {url:'https://www.oreilly.com/library/view/system-design-from/0642572384012',                  m:{jul:{s:0,    f:0,   d:0}, aug:{s:0,    f:0,   d:0}, sep:{s:0,    f:0,   d:0}, oct:{s:6514, f:234, d:0}, nov:{s:518,  f:9,   d:0}}},
+    {url:'https://www.oreilly.com/library/view/site-reliability-engineering/9798341607675',        m:{jul:{s:274,  f:9,   d:0}, aug:{s:379,  f:9,   d:0}, sep:{s:615,  f:19,  d:0}, oct:{s:2123, f:127, d:0}, nov:{s:1480, f:102, d:0}}},
+    {url:'https://www.oreilly.com/library/view/hands-on-machine-learning/9781098125967',           m:{jul:{s:2051, f:131, d:0}, aug:{s:2040, f:134, d:0}, sep:{s:2091, f:146, d:0}, oct:{s:1652, f:121, d:0}, nov:{s:1040, f:69,  d:0}}},
+    {url:'https://www.oreilly.com/online-learning/pricing',                                        m:{jul:{s:2295, f:78,  d:1}, aug:{s:2375, f:83,  d:2}, sep:{s:2449, f:104, d:2}, oct:{s:2504, f:69,  d:0}, nov:{s:3477, f:104, d:0}}},
+    {url:'https://www.oreilly.com/online-learning/individuals',                                    m:{jul:{s:650,  f:49,  d:0}, aug:{s:657,  f:35,  d:0}, sep:{s:740,  f:51,  d:0}, oct:{s:675,  f:54,  d:0}, nov:{s:815,  f:98,  d:0}}},
   ],
   b2bConvPagesMonthly: [
-    {url:'https://www.oreilly.com/online-learning/teams',            octSessions:360, octFreeTrial:7,  octDemo:1, novSessions:404, novFreeTrial:10, novDemo:1},
-    {url:'https://www.oreilly.com/online-learning/academic.html',    octSessions:439, octFreeTrial:12, octDemo:2, novSessions:402, novFreeTrial:15, novDemo:4},
-    {url:'https://www.oreilly.com/online-learning/government.html',  octSessions:195, octFreeTrial:4,  octDemo:4, novSessions:129, novFreeTrial:1,  novDemo:0},
-    {url:'https://www.oreilly.com/content-marketing-solutions.html', octSessions:23,  octFreeTrial:0,  octDemo:0, novSessions:29,  novFreeTrial:0,  novDemo:0},
+    {url:'https://www.oreilly.com/online-learning/teams',            m:{jul:{s:478, f:31, d:3}, aug:{s:469, f:14, d:3}, sep:{s:386, f:5, d:2}, oct:{s:360, f:7,  d:1}, nov:{s:404, f:10, d:1}}},
+    {url:'https://www.oreilly.com/online-learning/academic.html',    m:{jul:{s:374, f:10, d:3}, aug:{s:470, f:6,  d:7}, sep:{s:486, f:8, d:0}, oct:{s:439, f:12, d:2}, nov:{s:402, f:15, d:4}}},
+    {url:'https://www.oreilly.com/online-learning/government.html',  m:{jul:{s:259, f:1,  d:4}, aug:{s:235, f:1,  d:2}, sep:{s:213, f:3, d:2}, oct:{s:195, f:4,  d:4}, nov:{s:129, f:1,  d:0}}},
+    {url:'https://www.oreilly.com/content-marketing-solutions.html', m:{jul:{s:49,  f:1,  d:0}, aug:{s:40,  f:0,  d:0}, sep:{s:34,  f:1, d:0}, oct:{s:23,  f:0,  d:0}, nov:{s:29,  f:0,  d:0}}},
   ],
   pages: [
     {url:'https://www.oreilly.com/',clicks:10033,impr:157770, pc:10954,pi:181544, cd:'-8.4%↓', id:'-13.1%↓'},
@@ -1275,15 +1293,37 @@ function renderConvAiSources(){
   }
 }
 
+// pair is 'oct_nov' | 'sep_oct' | 'aug_sep' | 'jul_aug' -> [monthKeyA, monthKeyB]
+function convMonthPair(pair){
+  const map={oct_nov:['oct','nov'], sep_oct:['sep','oct'], aug_sep:['aug','sep'], jul_aug:['jul','aug']};
+  return map[pair]||map.oct_nov;
+}
+
 function renderConvPageTables(){
+  const sel=document.getElementById('convPageMonthSel');
+  const pair=sel?sel.value:'oct_nov';
+  const [mA,mB]=convMonthPair(pair);
+  const lbl=(D.convMonthLabels||{})[mA]+' vs '+(D.convMonthLabels||{})[mB];
+  const rangeEl=document.getElementById('convPageTitleRange'); if(rangeEl) rangeEl.textContent=lbl;
+  const colA=document.getElementById('convPageColA'); if(colA) colA.textContent=(D.convMonthLabels||{})[mA];
+  const colB=document.getElementById('convPageColB'); if(colB) colB.textContent=(D.convMonthLabels||{})[mB];
+
   const all=D.convPagesMonthly||[];
   const allTbody=document.getElementById('convPageAllTblBody');
   if(allTbody){
-    allTbody.innerHTML=all.map(p=>`<tr>
+    const sorted=[...all].sort((a,b)=>{
+      const ta=(a.m[mA]?.f||0)+(a.m[mA]?.d||0)+(a.m[mB]?.f||0)+(a.m[mB]?.d||0);
+      const tb=(b.m[mA]?.f||0)+(b.m[mA]?.d||0)+(b.m[mB]?.f||0)+(b.m[mB]?.d||0);
+      return tb-ta;
+    });
+    allTbody.innerHTML=sorted.map(p=>{
+      const a=p.m[mA]||{s:0,f:0,d:0}, b=p.m[mB]||{s:0,f:0,d:0};
+      return `<tr>
       <td><a href="${p.url}" target="_blank" rel="noopener" style="color:#4f46e5;text-decoration:none">${p.url.replace('https://www.oreilly.com','')||'/'}</a></td>
-      <td>${fmt(p.octSessions)}</td><td>${fmt(p.octFreeTrial)}</td><td>${fmt(p.octDemo)}</td>
-      <td>${fmt(p.novSessions)}</td><td>${fmt(p.novFreeTrial)}</td><td>${fmt(p.novDemo)}</td>
-    </tr>`).join('');
+      <td>${fmt(a.s)}</td><td>${fmt(a.f)}</td><td>${fmt(a.d)}</td>
+      <td>${fmt(b.s)}</td><td>${fmt(b.f)}</td><td>${fmt(b.d)}</td>
+    </tr>`;
+    }).join('');
   }
 }
 
@@ -1435,14 +1475,25 @@ function renderB2BConvAiSrc(){
 }
 
 function renderB2BConvPages(){
+  const sel=document.getElementById('b2bConvPageMonthSel');
+  const pair=sel?sel.value:'oct_nov';
+  const [mA,mB]=convMonthPair(pair);
+  const lbl=(D.convMonthLabels||{})[mA]+' vs '+(D.convMonthLabels||{})[mB];
+  const rangeEl=document.getElementById('b2bConvPageTitleRange'); if(rangeEl) rangeEl.textContent=lbl;
+  const colA=document.getElementById('b2bConvPageColA'); if(colA) colA.textContent=(D.convMonthLabels||{})[mA];
+  const colB=document.getElementById('b2bConvPageColB'); if(colB) colB.textContent=(D.convMonthLabels||{})[mB];
+
   const pages=D.b2bConvPagesMonthly||[];
   const pgTbody=document.getElementById('b2bConvPageTblBody');
   if(pgTbody){
-    pgTbody.innerHTML=pages.map(p=>`<tr>
+    pgTbody.innerHTML=pages.map(p=>{
+      const a=p.m[mA]||{s:0,f:0,d:0}, b=p.m[mB]||{s:0,f:0,d:0};
+      return `<tr>
       <td><a href="${p.url}" target="_blank" rel="noopener" style="color:#4f46e5;text-decoration:none">${p.url.replace('https://www.oreilly.com','')||'/'}</a></td>
-      <td>${fmt(p.octSessions)}</td><td>${fmt(p.octFreeTrial)}</td><td>${fmt(p.octDemo)}</td>
-      <td>${fmt(p.novSessions)}</td><td>${fmt(p.novFreeTrial)}</td><td>${fmt(p.novDemo)}</td>
-    </tr>`).join('');
+      <td>${fmt(a.s)}</td><td>${fmt(a.f)}</td><td>${fmt(a.d)}</td>
+      <td>${fmt(b.s)}</td><td>${fmt(b.f)}</td><td>${fmt(b.d)}</td>
+    </tr>`;
+    }).join('');
   }
 }
 
